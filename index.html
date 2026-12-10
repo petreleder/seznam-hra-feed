@@ -1,0 +1,636 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Feed s kartou Seznam hra – prototyp</title>
+<style>
+  /* Paleta LightRed – jediné povolené barvy
+     primary-1 #cc0000 · hover-visited #990000 · focus #7dbfff · secondary-1 #ffae00 · secondary-2 #fff5d9
+     neutral-1 #111111 · neutral-2 #666666 · neutral-3 #888888 · neutral-4 #aaaaaa · neutral-5 #cccccc · neutral-6 #ffffff
+     background-1 #ffffff · background-2 #f4f4f4 · background-3 #000 6 % · background-4 #000 10 % · background-5 #000 12 %
+     background-p1 #cc0000 8 % · background-p2 #cc0000 10 % · background-p3 #cc0000 16 %
+     separator #cccccc · separator-one-column #000 6 % · overlay #000 24 % · special-blue #3162af · special-green #00a201 */
+  /* Hodnoty převzaté z Figmy: Vize HP / Mini Sudoku (frame 5387:69754, 5364:67615, 5395:70284) */
+  :root{
+    --red:#cc0000; --ink:#111111; --muted:#888888; --time:#aaaaaa; --sep:rgba(0,0,0,.06);
+    --game-ink:#111111;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;background:#f4f4f4;min-height:100%;color:var(--ink);font-family:Arial, Helvetica, sans-serif;-webkit-font-smoothing:antialiased}
+  button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;padding:0}
+  a{color:inherit;text-decoration:none}
+
+  /* ---------- stage: telefon 375 px + panel prototypu ---------- */
+  .stage{min-height:100vh;display:flex;justify-content:center;align-items:flex-start;gap:32px;padding:32px 16px}
+  .phone{width:375px;flex:none;background:#ffffff;border-radius:24px;overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,.24);height:calc(100vh - 64px);min-height:640px;position:relative}
+  .scroll{height:100%;overflow-y:auto;overscroll-behavior:contain}
+  .panel{width:272px;background:#ffffff;border-radius:16px;padding:20px;box-shadow:0 8px 30px rgba(0,0,0,.1);position:sticky;top:32px;font-size:13px}
+  .panel h2{font-size:15px;margin:0 0 4px}
+  .panel p{margin:0 0 12px;color:#666666;line-height:1.45}
+  .panel .label{font-size:11px;font-weight:bold;text-transform:uppercase;letter-spacing:.05em;color:#888888;margin:16px 0 8px}
+  .seg{display:flex;background:rgba(0,0,0,.06);border-radius:10px;padding:3px}
+  .seg button{flex:1;padding:8px 4px;border-radius:8px;font-size:12px;font-weight:bold;color:#666666}
+  .seg button[aria-pressed="true"]{background:#ffffff;color:#111111;box-shadow:0 1px 3px rgba(0,0,0,.12)}
+  .panel .ghost{width:100%;margin-top:8px;padding:9px;border-radius:10px;background:rgba(0,0,0,.06);font-weight:bold;font-size:12px}
+  .panel .ghost:hover{background:rgba(0,0,0,.1)}
+  .status{display:flex;gap:8px;padding:10px;border-radius:10px;background:#f4f4f4;color:#666666;font-size:12px;line-height:1.4}
+  .dot{width:8px;height:8px;border-radius:50%;background:#cccccc;flex:none;margin-top:4px}
+  .dot.ok{background:#00a201}.dot.warn{background:#ffae00}
+  @media (max-width:720px){
+    body{background:#ffffff}
+    .stage{padding:0;gap:0;flex-direction:column;align-items:center}
+    .phone{width:100%;max-width:375px;border-radius:0;height:100vh;min-height:0;box-shadow:none}
+    .panel{position:static;width:100%;max-width:375px;border-radius:0;box-shadow:none;border-top:1px solid rgba(0,0,0,.06)}
+  }
+
+  /* ---------- Lista (hlavička) ---------- */
+  .lista{position:sticky;top:0;z-index:5;background:#ffffff;height:56px;padding:8px 16px;display:flex;align-items:center;gap:16px}
+  .search{position:relative;width:287px;height:40px}
+  .search input{width:100%;height:40px;border:1px solid #cccccc;border-radius:20px;padding:0 67px 0 20px;font:14px/24px Arial, sans-serif;color:#111111;outline:0;background:#ffffff}
+  .search input::placeholder{color:#aaaaaa}
+  .search .go{position:absolute;right:0;top:-1px;width:55px;height:42px;background:var(--red);border-radius:0 21px 21px 0;display:grid;place-items:center}
+  .medailonek{width:40px;height:40px;border-radius:50%;background:rgba(0,0,0,.12);display:grid;place-items:center;font:16px/16px Arial, sans-serif;color:#111111;flex:none}
+
+  /* ---------- MenuFeed ---------- */
+  .menufeed{display:flex;gap:8px;padding:12px 16px;overflow-x:auto;scrollbar-width:none}
+  .menufeed::-webkit-scrollbar{display:none}
+  .chip{flex:none;height:40px;padding:0 18px;display:flex;align-items:center;justify-content:center;border-radius:20px;border:1px solid rgba(0,0,0,.1);font:14px/20px Arial, sans-serif;color:#111111;white-space:nowrap}
+  .chip[aria-pressed="true"]{border-color:var(--red);background:rgba(204,0,0,.08);color:var(--red)}
+
+  /* ---------- karta článku (Frame 1654) ---------- */
+  .vse{background:#ffffff;border-bottom:5px solid var(--sep);scroll-margin-top:56px}
+  .hlavicka{height:34px;padding:5px 8px 5px 16px;display:flex;align-items:center;justify-content:space-between}
+  .redakce{display:flex;align-items:center;gap:6px;min-width:0}
+  .redakce img,.redakce .fav{width:16px;height:16px;flex:none;border-radius:3px}
+  .redakce .fav{display:grid;place-items:center;font:bold 9px/1 Arial;color:#ffffff}
+  .redakce .name{font:bold 14px/18px Arial, sans-serif;letter-spacing:-0.0175em;color:#111111;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .icons{display:flex;gap:16px;align-items:center}
+  .icon-btn{width:24px;height:24px;display:grid;place-items:center}
+  .article{padding-bottom:16px}
+  .content{display:flex;flex-direction:column;gap:12px}
+  .cover{display:block;width:343px;height:194px;margin-left:16px;background:rgba(0,0,0,.06);overflow:hidden}
+  .cover img{width:100%;height:100%;object-fit:cover;display:block}
+  .cover .ph{width:100%;height:100%;display:grid;place-items:center;color:#ffffff;font:bold 20px Arial}
+  .text-block{display:flex;flex-direction:column;gap:5px}
+  .nadpis{display:flex;flex-direction:column;gap:4px;padding:0 16px}
+  .title{font:bold 16px/21px Arial, sans-serif;color:var(--red)}
+  .title:hover{text-decoration:underline;color:#990000}
+  .meta{display:flex;flex-direction:column;gap:2px}
+  .time{font:12px/16px Arial, sans-serif;color:var(--time)}
+  .desc{font:14px/1.4 Arial, sans-serif;letter-spacing:-0.01em;color:var(--muted);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .reakce{height:28px;padding:4px 16px 0;display:flex;gap:16px;align-items:center}
+  .reakce span{display:inline-flex;align-items:center;gap:4px;font:14px/16px Arial, sans-serif;color:#111111}
+  .reakce b{font-weight:normal;color:var(--muted)}
+  .skel .cover,.skel .bar{background:linear-gradient(90deg,rgba(0,0,0,.06) 0%,#f4f4f4 50%,rgba(0,0,0,.06) 100%);background-size:200% 100%;animation:sh 1.2s infinite}
+  .skel .bar{height:14px;border-radius:4px;margin:0 16px}
+  @keyframes sh{to{background-position:-200% 0}}
+
+  /* ---------- karta Seznam hra (Frame 47801) ---------- */
+  .game-body{padding:32px 32px 40px;display:flex;flex-direction:column;gap:32px}
+  .intro{display:flex;flex-direction:column;gap:12px}
+  .hero{display:flex;align-items:center;gap:20px;height:82px}
+  .hero h3{margin:0;flex:1;font:bold 24px/28px Arial, sans-serif;color:#111111}
+  .hero svg{flex:none}
+  .gdesc{margin:0;font:16px/21px Arial, sans-serif;color:var(--muted)}
+  .gdesc button{color:#111111;font:16px/21px Arial, sans-serif}
+  .actions{display:flex;flex-direction:column;gap:12px}
+  .obtiznost{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+  .obtiznost button{flex:1 1 0;min-width:0;height:40px;padding:0 8px;border-radius:20px;border:1px solid rgba(0,0,0,.12);font:14px/20px Arial, sans-serif;color:#111111;display:flex;align-items:center;justify-content:center;text-align:center;white-space:nowrap}
+  .obtiznost button[aria-pressed="true"]{border-color:#111111;box-shadow:inset 0 0 0 1px #111111;background:rgba(0,0,0,.06);font-weight:bold}
+  .btn{height:56px;padding:0 20px;border-radius:32px;font:bold 16px/20px Arial, sans-serif;width:100%;display:flex;align-items:center;justify-content:center;text-align:center}
+  .btn.red{background:rgba(204,0,0,.10);color:var(--red)}
+  .btn.red:hover{background:rgba(204,0,0,.16)}
+  .btn.grey{background:rgba(0,0,0,.06);color:#111111}
+  .btn.grey:hover{background:rgba(0,0,0,.1)}
+  .explore{align-self:center;padding-top:4px;font:14px/20px Arial, sans-serif;color:#111111}
+  .explore:hover{text-decoration:underline}
+  .played{font:14px/20px Arial, sans-serif;color:var(--muted);text-align:center;margin-top:-20px}
+
+  /* ---------- hra v kartě (5395:70284) ---------- */
+  /* Frame 5415:70856: pad 32/32/40/32, gap 32 (blok → klávesnice), gap 20 (nadpis → mřížka), gap 10 (nadpis ↔ časovač) */
+  .play{padding:32px 32px 40px;display:flex;flex-direction:column;align-items:center;gap:32px}
+  .play-top{display:flex;flex-direction:column;align-items:center;gap:20px}
+  .play-head{display:flex;align-items:center;justify-content:center;gap:10px}
+  .play-head h3{margin:0;font:bold 24px/1.2 Arial, sans-serif;color:#111111;white-space:nowrap}
+  .timer{background:#111111;color:#ffffff;border-radius:4px;padding:4px 7px;font:bold 14px/14px Arial, sans-serif;font-variant-numeric:tabular-nums}
+  .games{position:relative;width:288px;height:288px;border:1px solid #666666;border-radius:12px;overflow:hidden;display:grid;background:#ffffff}
+  .cell{border:0;border-right:1px solid #111111;border-bottom:1px solid #111111;background:#ffffff;display:grid;place-items:center;font:bold 20px/1 Arial, sans-serif;color:#111111;cursor:pointer;position:relative;user-select:none}
+  /* rohová pole kopírují vnitřní radius mřížky (12 px − 1 px okraj) */
+  .cell.tl,.cell.tl::after{border-top-left-radius:11px}
+  .cell.tr,.cell.tr::after{border-top-right-radius:11px}
+  .cell.bl,.cell.bl::after{border-bottom-left-radius:11px}
+  .cell.br,.cell.br::after{border-bottom-right-radius:11px}
+  .cell.lc{border-right:0}
+  .cell.lr{border-bottom:0}
+  .cell.given{background:rgba(0,0,0,.12);color:#666666;cursor:default}
+  .cell.wrong{background:rgba(204,0,0,.16)}
+  .cell.sel::after{content:"";position:absolute;inset:0;border:3px solid var(--red);pointer-events:none}
+  .cell.win{animation:pop .45s ease both}
+  @keyframes pop{50%{background:#fff5d9}}
+  .bar-v,.bar-h{position:absolute;background:#111111;pointer-events:none;z-index:1}
+  .cell.sel{z-index:2}
+  .bar-v{top:0;bottom:0;width:4px}
+  .bar-h{left:0;right:0;height:4px}
+  .klavesnice{display:flex;flex-direction:column;gap:10px;align-items:center}
+  .krow{display:flex;gap:8px;justify-content:center}
+  .key{width:48px;height:48px;border-radius:8px;background:rgba(0,0,0,.06);font:bold 20px/20px Arial, sans-serif;color:#111111;display:grid;place-items:center}
+  .key:hover{background:rgba(0,0,0,.1)}
+  .key:disabled{opacity:.4;cursor:default}
+  .done{display:flex;flex-direction:column;align-items:center;gap:12px;width:100%}
+  .game-link{font:16px/24px Arial, sans-serif;color:#cc0000}
+  .game-link:hover{text-decoration:underline;color:#990000}
+  button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid #7dbfff;outline-offset:2px}
+  .done p{margin:0;font:bold 16px/21px Arial, sans-serif;color:var(--game-ink);text-align:center}
+
+  /* ---------- toast ---------- */
+  .toast{position:absolute;left:50%;bottom:20px;transform:translate(-50%,20px);background:#111111;color:#ffffff;padding:10px 14px;border-radius:12px;font:14px Arial;display:flex;gap:12px;align-items:center;opacity:0;pointer-events:none;transition:.2s;z-index:30;white-space:nowrap}
+  .toast.show{opacity:1;transform:translate(-50%,0);pointer-events:auto}
+  .toast button{color:#ffae00;font-weight:bold}
+</style>
+</head>
+<body>
+
+<!-- Ilustrace exportovaná z Figmy (node 5387:69824) -->
+<template id="illu"><svg width="104" height="82" viewBox="0 0 104 82" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+<g clip-path="url(#clip0_5387_69824)">
+<path d="M99.0245 0H44.8579C42.1179 0 39.8926 2.23729 39.8926 4.99194V59.4494C39.8926 62.1995 42.1179 64.4414 44.8579 64.4414H99.0245C101.764 64.4414 103.99 62.1995 103.99 59.4494V4.99194C103.99 2.23729 101.764 0 99.0245 0ZM61.8617 0.907625H82.0207V21.1749H61.8617V0.907625ZM61.8617 22.0825H82.0207V42.3543H61.8617V22.0825ZM60.9589 63.5337H44.8579C42.619 63.5337 40.7954 61.7003 40.7954 59.4494V43.2619H60.9589V63.5337ZM60.9589 42.3543H40.7954V22.0825H60.9589V42.3543ZM60.9589 21.1749H40.7954V4.99194C40.7954 2.74103 42.619 0.907625 44.8579 0.907625H60.9589V21.1749ZM61.8617 63.5337V43.2619H82.0207V63.5337H61.8617ZM103.087 59.4494C103.087 61.7003 101.263 63.5337 99.0245 63.5337H82.9235V43.2619H103.087V59.4494ZM103.087 42.3543H82.9235V22.0825H103.087V42.3543ZM103.087 21.1749H82.9235V0.907625H99.0245C101.263 0.907625 103.087 2.74103 103.087 4.99194V21.1749Z" fill="black"/>
+<path d="M60.9589 0.907654V21.1749H40.7954V4.99196C40.7954 2.74106 42.619 0.907654 44.8579 0.907654H60.9589Z" fill="white"/>
+<path d="M82.0208 0.907654H61.8618V21.1749H82.0208V0.907654Z" fill="white"/>
+<path d="M103.087 4.99196V21.1749H82.9233V0.907654H99.0244C101.263 0.907654 103.087 2.74106 103.087 4.99196Z" fill="white"/>
+<path d="M60.9589 22.0825H40.7954V42.3543H60.9589V22.0825Z" fill="white"/>
+<path d="M82.0208 22.0825H61.8618V42.3543H82.0208V22.0825Z" fill="white"/>
+<path d="M103.087 22.0825H82.9233V42.3543H103.087V22.0825Z" fill="white"/>
+<path d="M60.9589 43.2619V63.5337H44.8579C42.619 63.5337 40.7954 61.7003 40.7954 59.4494V43.2619H60.9589Z" fill="white"/>
+<path d="M82.0208 43.2619H61.8618V63.5337H82.0208V43.2619Z" fill="white"/>
+<path d="M103.087 43.2619V59.4494C103.087 61.7003 101.263 63.5337 99.0244 63.5337H82.9233V43.2619H103.087Z" fill="white"/>
+<path d="M76.6583 40.4256L70.1763 19.2734C69.5308 17.1768 68.1135 15.4568 66.186 14.4312C64.2541 13.4056 62.0468 13.1969 59.9614 13.8413L38.9221 20.3626C37.3649 20.8436 36.0197 21.7603 35.0086 22.9992C35.0041 23.0037 34.9996 23.0083 34.9951 23.0174L34.2458 24.1201L32.9999 25.9444C32.8826 26.1078 32.7697 26.2712 32.6614 26.4391L32.5982 26.5344H32.6027C31.4336 28.4813 31.0499 30.891 31.7631 33.2236L38.2496 54.3758C38.8906 56.4724 40.3079 58.1923 42.2399 59.2179C43.4315 59.8533 44.736 60.1755 46.0451 60.1755C46.8576 60.1755 47.6701 60.053 48.4645 59.8034L69.5037 53.2866C71.2145 52.7557 72.668 51.6937 73.7017 50.2552H73.7107L73.8551 50.0509C73.8777 50.0101 73.9048 49.9692 73.9319 49.9329L75.4485 47.6866L75.4531 47.6775L75.7239 47.2736C75.7419 47.2509 75.7555 47.2282 75.769 47.2055C76.9878 45.2496 77.385 42.7945 76.6583 40.4256ZM70.9933 49.824L49.9541 56.3453C46.1218 57.5343 42.0458 55.3651 40.8676 51.5168L34.3812 30.3646C33.8079 28.4994 33.993 26.5208 34.9003 24.7963C35.135 24.3516 35.4103 23.9386 35.7263 23.5574C36.6201 22.4637 37.8117 21.6559 39.1885 21.2293L60.2232 14.7081C60.9319 14.4902 61.6541 14.3813 62.3763 14.3813C63.5454 14.3813 64.701 14.6672 65.7617 15.2345C67.4815 16.1466 68.7409 17.676 69.3096 19.5412L75.7961 40.6933C76.401 42.6629 76.1301 44.696 75.2138 46.3705C74.3381 47.9725 72.8666 49.2431 70.9933 49.824Z" fill="black"/>
+<path d="M98.7127 15.8289V18.5382H88.1909V16.2465L93.0388 11.1229C93.4676 10.6283 93.8106 10.1881 94.0724 9.79324C94.3343 9.40296 94.5284 9.04445 94.6457 8.72678C94.7631 8.40912 94.8263 8.11868 94.8263 7.86454C94.8263 7.42888 94.7631 7.06129 94.6367 6.76632C94.5103 6.47134 94.3207 6.24897 94.077 6.09467C93.8332 5.94038 93.5308 5.86777 93.1697 5.86777C92.8086 5.86777 92.4971 5.97214 92.2263 6.1809C91.9554 6.38965 91.7478 6.67555 91.5988 7.03406C91.4499 7.39258 91.3777 7.80101 91.3777 8.25028H87.8794C87.8794 7.31997 88.1051 6.47134 88.5565 5.69986C89.0079 4.92838 89.6398 4.31573 90.4478 3.85284C91.2558 3.38995 92.1902 3.15851 93.2554 3.15851C94.3207 3.15851 95.3002 3.33096 96.054 3.68039C96.8079 4.02983 97.3766 4.52902 97.7558 5.18705C98.1395 5.84508 98.329 6.63471 98.329 7.55595C98.329 8.08237 98.2478 8.59064 98.0808 9.07622C97.9138 9.5618 97.679 10.0428 97.3676 10.5193C97.0561 10.9958 96.677 11.4814 96.2346 11.9806C95.7922 12.4798 95.2822 13.0108 94.7179 13.5735L92.7724 15.8335H98.7172L98.7127 15.8289Z" fill="black"/>
+<path d="M75.2139 46.3705C74.3382 47.9725 72.8666 49.2431 70.9934 49.824L49.9541 56.3453C46.1218 57.5343 42.0458 55.3651 40.8677 51.5167L34.3812 30.3645C33.8079 28.4994 33.993 26.5208 34.9003 24.7963C35.135 24.3515 35.4104 23.9386 35.7263 23.5574C36.6201 22.4637 37.8118 21.6559 39.1885 21.2293L60.2232 14.708C60.9319 14.4902 61.6541 14.3813 62.3763 14.3813C63.5454 14.3813 64.701 14.6672 65.7618 15.2345C67.4816 16.1466 68.7409 17.676 69.3097 19.5411L75.7961 40.6933C76.401 42.6629 76.1302 44.6959 75.2139 46.3705Z" fill="#F4B77A"/>
+<path d="M34.2456 24.1201L34.9949 23.0173C34.7151 23.3622 34.4668 23.7298 34.2456 24.1201Z" fill="black"/>
+<path d="M52.3378 37.4758L48.1941 37.7617L46.1538 26.5797L58.4271 22.7768L59.5916 26.5752L51.2816 29.1483L52.0896 33.4868C52.2792 33.278 52.6222 32.9966 53.1142 32.6381C53.6107 32.2796 54.193 31.9937 54.8656 31.785C55.9038 31.4628 56.8743 31.3357 57.7725 31.3992C58.6708 31.4628 59.4923 31.7123 60.2371 32.1435C60.9819 32.5746 61.6274 33.1872 62.1826 33.9769C62.7378 34.771 63.1847 35.7286 63.5323 36.8631C63.8121 37.7707 63.934 38.6965 63.8979 39.6314C63.8618 40.5662 63.6496 41.4648 63.2524 42.3225C62.8597 43.1802 62.2639 43.9471 61.4694 44.6233C60.675 45.2995 59.6548 45.8304 58.4045 46.2162C57.4701 46.5066 56.5177 46.6428 55.5472 46.6246C54.5722 46.611 53.6514 46.4385 52.7757 46.1118C51.9 45.7851 51.1416 45.2949 50.4916 44.6414C49.8462 43.988 49.3767 43.1802 49.0878 42.209L53.9764 40.6933C54.1614 41.197 54.4187 41.6054 54.7437 41.914C55.0687 42.2272 55.4479 42.4269 55.8722 42.5267C56.2965 42.6265 56.7434 42.5993 57.2173 42.4541C57.6913 42.3089 58.066 42.0865 58.3278 41.7915C58.585 41.5011 58.7521 41.1562 58.8333 40.7614C58.9146 40.3665 58.9236 39.9354 58.8649 39.4725C58.8062 39.0096 58.7024 38.5286 58.5489 38.0385C58.391 37.5166 58.1878 37.0673 57.9531 36.6816C57.7139 36.3004 57.4295 36.0009 57.1 35.7785C56.7705 35.5561 56.3913 35.4291 55.9625 35.3928C55.5337 35.3565 55.0552 35.42 54.5271 35.5834C53.8229 35.8012 53.3083 36.0916 52.9788 36.4592C52.6493 36.8268 52.4326 37.1626 52.3243 37.4712L52.3378 37.4758Z" fill="white"/>
+<path d="M58.4314 22.7722L59.596 26.5707L51.2859 29.1438L52.0939 33.4822C52.2835 33.278 52.6266 32.9921 53.1186 32.6336C53.6151 32.2751 54.1974 31.9892 54.87 31.7804C55.7321 31.5127 56.5491 31.3811 57.3165 31.3811C57.4745 31.3811 57.628 31.3856 57.7769 31.3992C58.6752 31.4628 59.4967 31.7124 60.2415 32.1435C60.9863 32.5746 61.6318 33.1872 62.187 33.9769C62.7422 34.7711 63.1891 35.7286 63.5366 36.8631C63.8165 37.7708 63.9384 38.6965 63.9023 39.6314C63.8662 40.5662 63.654 41.4648 63.2568 42.3225C62.8641 43.1802 62.2682 43.9471 61.4738 44.6233C60.6793 45.2995 59.6592 45.8305 58.4089 46.2162C57.5241 46.4885 56.6214 46.6292 55.7005 46.6292C55.6509 46.6292 55.5967 46.6292 55.5471 46.6292C54.5721 46.6156 53.6512 46.4431 52.7755 46.1164C51.8998 45.7896 51.1415 45.2995 50.4915 44.646C49.846 43.9925 49.3766 43.1847 49.0922 42.2136L53.9807 40.6978C54.1658 41.2016 54.4231 41.61 54.7481 41.9186C55.0731 42.2317 55.4523 42.4314 55.8766 42.5312C56.0436 42.5676 56.2151 42.5902 56.3912 42.5902C56.6575 42.5902 56.9328 42.5449 57.2172 42.4586C57.7002 42.3089 58.0658 42.0911 58.3276 41.7961C58.5849 41.5056 58.7519 41.1607 58.8332 40.7659C58.9144 40.3711 58.9234 39.94 58.8648 39.4771C58.8061 39.0142 58.7023 38.5332 58.5533 38.043C58.3953 37.5212 58.1922 37.0719 57.9575 36.6861C57.7182 36.3049 57.4339 36.0054 57.1044 35.7831C56.7748 35.5607 56.3957 35.4336 55.9668 35.3973C55.8901 35.3882 55.8089 35.3882 55.7231 35.3882C55.3575 35.3882 54.9602 35.4563 54.5314 35.5879C53.8273 35.8057 53.3127 36.0962 52.9832 36.4638C52.6537 36.8314 52.437 37.1672 52.3287 37.4758L48.1849 37.7617L46.1446 26.5797L58.4179 22.7768L58.4314 22.7722ZM58.4314 21.8646C58.3412 21.8646 58.2509 21.8782 58.1651 21.9055L45.8918 25.7084C45.454 25.8446 45.1877 26.2848 45.2689 26.7386L47.3092 37.9205C47.3905 38.3562 47.7651 38.6648 48.1984 38.6648C48.221 38.6648 48.2391 38.6648 48.2616 38.6648L52.4054 38.3789C52.7665 38.3562 53.078 38.1157 53.1953 37.7708C53.2405 37.6392 53.3578 37.4122 53.6648 37.0719C53.8769 36.8359 54.2741 36.6181 54.8068 36.4547C55.1498 36.3503 55.4613 36.2959 55.7321 36.2959C55.7863 36.2959 55.8405 36.2959 55.8946 36.3049C56.17 36.3276 56.4047 36.4048 56.6123 36.5409C56.838 36.6907 57.0276 36.8949 57.1991 37.1717C57.3932 37.4849 57.5603 37.8706 57.6957 38.3108C57.8311 38.751 57.9259 39.1821 57.9755 39.5905C58.0207 39.9536 58.0116 40.2894 57.953 40.5844C57.9078 40.8204 57.8085 41.0201 57.6596 41.188C57.5151 41.3513 57.2804 41.4875 56.9599 41.5873C56.7613 41.6463 56.5762 41.6781 56.4002 41.6781C56.2919 41.6781 56.1835 41.6645 56.0842 41.6418C55.8179 41.5828 55.5877 41.4557 55.38 41.256C55.1543 41.0427 54.9738 40.7478 54.8339 40.3756C54.6984 40.0126 54.3554 39.7857 53.9898 39.7857C53.8995 39.7857 53.8137 39.7993 53.7234 39.8265L48.8349 41.3423C48.3609 41.4875 48.0946 41.9912 48.2346 42.4677C48.5641 43.5796 49.1102 44.528 49.8641 45.2814C50.5998 46.0211 51.4755 46.5883 52.4686 46.9605C53.4346 47.3235 54.4682 47.5141 55.5425 47.5323C55.5967 47.5323 55.6554 47.5323 55.7096 47.5323C56.7162 47.5323 57.7182 47.3825 58.6797 47.083C60.0429 46.6609 61.1804 46.0665 62.0606 45.3177C62.9543 44.5598 63.6314 43.6794 64.0783 42.7082C64.5207 41.7416 64.7644 40.7205 64.805 39.6677C64.8412 38.633 64.7057 37.6028 64.3988 36.5999C64.0241 35.3837 63.5276 34.3263 62.9228 33.4595C62.2953 32.561 61.546 31.8576 60.6929 31.3629C59.8353 30.8637 58.8783 30.5733 57.8446 30.5007C57.6731 30.4871 57.4925 30.4825 57.3165 30.4825C56.4634 30.4825 55.5516 30.6323 54.6037 30.9227C53.8905 31.1451 53.2495 31.4491 52.6988 31.8303L52.3196 29.7837L59.8578 27.4465C60.3363 27.2968 60.6026 26.793 60.4537 26.312L59.2891 22.5136C59.2168 22.2821 59.0589 22.0915 58.8467 21.9781C58.7158 21.91 58.5714 21.8737 58.4224 21.8737L58.4314 21.8646Z" fill="black"/>
+<path d="M42.1086 36.6317C42.095 37.1264 41.9551 37.7889 41.3638 38.1338C40.0773 38.8826 38.9534 38.4016 37.6579 37.8434C35.9426 37.1082 34.0016 36.2732 31.6905 38.6648C30.3905 40.0126 30.07 41.5919 30.8193 43.0032C31.5461 44.3783 33.1891 45.3041 34.4756 45.0726C34.7374 45.0227 34.9947 44.9365 35.252 44.814L37.2516 51.2445C34.119 53.6225 27.2353 53.0824 22.1753 52.6876L21.9676 52.6694L7.08984 41.964L14.8582 28.0093C14.8763 27.973 14.8944 27.9321 14.9034 27.8913C16.6548 20.6122 18.8666 18.0254 19.8325 18.0844C20.1395 18.1071 20.3652 18.2433 20.5503 18.5065C21.7329 20.2128 20.4645 25.9581 19.8777 28.032C19.8145 28.2498 19.9228 28.4767 20.1305 28.572C20.3336 28.6628 20.5773 28.5856 20.6947 28.395C20.7308 28.3406 24.2426 22.736 28.5805 22.2686C30.2686 22.0825 31.8891 22.7178 33.4058 24.1519C33.3607 24.2472 33.3561 24.3606 33.3923 24.4696C33.46 24.6783 33.6676 24.8099 33.8843 24.7781C36.6513 24.3743 38.9985 25.1911 40.8582 27.206C41.5714 27.9775 42.1582 29.1211 41.8648 29.9335C41.5669 30.7412 40.4114 31.0453 39.495 31.1542C39.31 31.1814 39.1565 31.3176 39.1113 31.5036C39.0662 31.6852 39.1429 31.8803 39.3009 31.9847C41.287 33.3098 42.1492 35.3202 42.1086 36.6317Z" fill="white"/>
+<path d="M14.9441 82.14L14.4115 81.6726L9.64482 77.4794C4.95037 74.0259 2.02537 69.3244 1.17676 63.8786C-0.416647 53.6361 5.30697 44.6143 6.60245 42.731L21.1868 53.2276C20.6723 54.0581 20.0854 55.3606 19.4445 57.1123C18.5282 59.5992 19.2007 62.3356 21.1598 64.0874L41.3414 82.14H14.9396H14.9441Z" fill="#706565"/>
+<path d="M33.9344 15.2027L31.6323 7.48792L36.3584 13.991C37.5184 15.7881 34.6611 17.2176 33.9344 15.2027Z" fill="black"/>
+<path d="M29.777 19.3959L24.9697 15.7427L30.8829 16.909C31.6367 17.0588 32.1288 17.794 31.9798 18.5473C31.8083 19.5457 30.5624 20.0131 29.777 19.3914V19.3959Z" fill="black"/>
+<path d="M20.2887 57.4254C20.9387 55.6601 21.539 54.344 22.031 53.5907H22.1033C24.2925 53.7631 26.6894 53.9537 28.996 53.9537C32.6342 53.9537 36.0512 53.4863 38.0689 51.7527C38.2043 51.6347 38.2585 51.4441 38.2043 51.2717L35.9429 44.0016C35.9022 43.8655 35.7939 43.7566 35.6585 43.7112C35.5231 43.6613 35.3741 43.684 35.2567 43.7656C34.9363 43.9835 34.6293 44.1196 34.3179 44.1786C33.5144 44.3284 32.2099 43.7021 31.614 42.5767C31.0588 41.5238 31.3161 40.3575 32.3363 39.3001C34.2185 37.3533 35.6449 37.9705 37.3015 38.6784C38.6331 39.2502 40.1408 39.8992 41.8199 38.9189C42.5602 38.4878 42.98 37.6846 43.0116 36.6589C43.0522 35.2612 42.321 33.3416 40.6328 31.8621C41.7297 31.5626 42.4293 31.0226 42.7137 30.2466C43.1696 28.9941 42.3571 27.4919 41.522 26.5888C39.581 24.4877 37.1706 23.5528 34.3494 23.807C32.5439 21.9645 30.5713 21.1431 28.4814 21.3655C25.3984 21.6967 22.7939 24.229 21.2953 26.0443C21.8415 23.5211 22.4237 19.6183 21.2908 17.9891C20.9522 17.5035 20.4737 17.2222 19.9005 17.1813C16.7814 16.9408 14.5064 25.6948 14.0414 27.619L6.1286 41.8324C6.1286 41.8324 6.11054 41.8596 6.10151 41.8778C5.50117 42.6992 -1.48634 52.615 0.287622 64.0193C1.17234 69.7056 4.22374 74.6158 9.08068 78.1873L13.6939 82.1627L14.9442 82.14L9.64492 77.4794C4.95047 74.0258 2.02547 69.3243 1.17686 63.8786C-0.416546 53.6361 5.30707 44.6143 6.60256 42.731L21.1869 53.2276C20.6724 54.0581 20.0856 55.3605 19.4446 57.1123C18.5283 59.5992 19.2008 62.3356 21.1599 64.0874L41.3685 82.1627L42.6956 82.14L21.7602 63.4112C20.081 61.9091 19.5033 59.5583 20.2887 57.4254ZM7.09006 41.964L14.8585 28.0093C14.8765 27.973 14.8946 27.9321 14.9036 27.8913C16.655 20.6121 18.8668 18.0254 19.8328 18.0844C20.1397 18.1071 20.3654 18.2432 20.5505 18.5064C21.7331 20.2128 20.4647 25.958 19.8779 28.032C19.8147 28.2498 19.9231 28.4767 20.1307 28.572C20.3338 28.6628 20.5776 28.5856 20.6949 28.395C20.731 28.3406 24.2428 22.736 28.5807 22.2686C30.2012 22.0916 31.7585 22.677 33.221 23.9885C27.9172 24.946 23.7869 29.0031 23.5928 29.1983C23.4168 29.3752 23.4168 29.6612 23.5928 29.8381C23.6831 29.9289 23.796 29.9743 23.9133 29.9743C24.0307 29.9743 24.1435 29.9289 24.2293 29.8427C24.2835 29.7928 29.479 24.6919 35.4192 24.6919C35.4373 24.6919 35.4553 24.6828 35.4734 24.6828C37.5588 24.7464 39.3689 25.5859 40.863 27.206C41.5762 27.9775 42.163 29.1211 41.8696 29.9334C41.5897 30.6913 40.5515 31.0044 39.6668 31.1315C34.8505 27.6099 27.4251 32.0028 27.1092 32.1934C26.897 32.3205 26.8248 32.6019 26.9557 32.8151C27.0415 32.9558 27.1904 33.0375 27.3439 33.0375C27.4206 33.0375 27.5019 33.0148 27.5741 32.974C27.6463 32.9286 34.9588 28.6038 39.2831 31.9665C39.2831 31.9665 39.2922 31.9665 39.2922 31.9711C39.2967 31.9711 39.3012 31.9801 39.3057 31.9847C41.2918 33.3098 42.154 35.3202 42.1133 36.6317C42.0998 37.1264 41.9599 37.7889 41.3685 38.1338C40.0821 38.8826 38.9581 38.4016 37.6626 37.8434C35.9474 37.1082 34.0064 36.2732 31.6953 38.6648C30.3953 40.0126 30.0748 41.5919 30.8241 43.0032C31.5508 44.3783 33.1939 45.3041 34.4804 45.0726C34.7422 45.0227 34.9994 44.9365 35.2567 44.8139L37.2564 51.2445C34.1238 53.6224 27.2401 53.0824 22.18 52.6876L21.9724 52.6694L7.09457 41.964H7.09006Z" fill="black"/>
+</g>
+<defs><clipPath id="clip0_5387_69824"><rect width="104" height="82" fill="white"/></clipPath></defs>
+</svg></template>
+
+<div class="stage">
+  <div class="phone">
+    <div class="scroll" id="scroll">
+      <header class="lista">
+        <form class="search" onsubmit="event.preventDefault()">
+          <input type="search" placeholder="...najdu tam, co neznám" aria-label="Hledat">
+          <button class="go" aria-label="Hledat">
+            <svg width="19" height="19" viewBox="0 0 19 19" fill="none"><path d="M6.825 13.65C4.9235 13.65 3.31058 12.9878 1.98625 11.6635C0.662083 10.3393 0 8.7265 0 6.825C0 4.9235 0.662083 3.31067 1.98625 1.9865C3.31058 0.662167 4.9235 0 6.825 0C8.7265 0 10.3393 0.662167 11.6635 1.9865C12.9878 3.31067 13.65 4.9235 13.65 6.825C13.65 7.57717 13.5428 8.27117 13.3282 8.907C13.1137 9.54283 12.8253 10.1013 12.463 10.5825L17.95 16.0838C18.1993 16.3424 18.324 16.6534 18.324 17.0168C18.324 17.3803 18.1946 17.6867 17.9358 17.936C17.6866 18.1852 17.3779 18.3098 17.0098 18.3098C16.6416 18.3098 16.3329 18.1852 16.0838 17.936L10.6107 12.463C10.1202 12.8253 9.55233 13.1138 8.907 13.3283C8.26167 13.5428 7.56767 13.65 6.825 13.65ZM6.825 11C7.99017 11 8.97725 10.5955 9.78625 9.7865C10.5954 8.97733 11 7.99017 11 6.825C11 5.65983 10.5954 4.67267 9.78625 3.8635C8.97725 3.0545 7.99017 2.65 6.825 2.65C5.65983 2.65 4.67267 3.0545 3.8635 3.8635C3.0545 4.67267 2.65 5.65983 2.65 6.825C2.65 7.99017 3.0545 8.97733 3.8635 9.7865C4.67267 10.5955 5.65983 11 6.825 11Z" fill="white"/></svg>
+          </button>
+        </form>
+        <div class="medailonek">PB</div>
+      </header>
+      <nav class="menufeed" id="menufeed">
+        <button class="chip" aria-pressed="true">Vše</button>
+        <button class="chip" aria-pressed="false">Lokální</button>
+        <button class="chip" aria-pressed="false">Videa</button>
+        <button class="chip" aria-pressed="false">Podcasty</button>
+        <button class="chip" aria-pressed="false">Nejkomentovanější</button>
+      </nav>
+      <div id="feed"></div>
+    </div>
+    <div class="toast" id="toast"><span id="toastText"></span><button id="toastUndo">Zpět</button></div>
+  </div>
+
+  <aside class="panel">
+    <h2>Prototyp: Seznam hra ve feedu</h2>
+    <p>Podle návrhu „Vize HP / Mini Sudoku“. Články se načítají z veřejných RSS.</p>
+    <div class="label">Varianta karty</div>
+    <div class="seg" id="variantSeg">
+      <button data-v="A" aria-pressed="false">A · Vyzkoušet</button>
+      <button data-v="B" aria-pressed="true">B · Obtížnost</button>
+    </div>
+    <div class="label">Pozice ve feedu</div>
+    <div class="seg" id="posSeg">
+      <button data-p="0" aria-pressed="false">Nahoře</button>
+      <button data-p="1" aria-pressed="true">Po 1. článku</button>
+      <button data-p="3" aria-pressed="false">Po 3.</button>
+    </div>
+    <button class="ghost" id="resetCard">Obnovit skrytou kartu</button>
+    <div class="label">Zdroj článků</div>
+    <div class="status" id="srcStatus"><span class="dot"></span><span>Načítám…</span></div>
+    <button class="ghost" id="reload">Načíst znovu</button>
+  </aside>
+</div>
+
+<script>
+(() => {
+  /* ================= Konfigurace ================= */
+  const FEEDS = [
+    { name: 'Novinky.cz',    url: 'https://www.novinky.cz/rss',                     domain: 'novinky.cz',       color: '#cc0000' },
+    { name: 'Seznam Zprávy', url: 'https://www.seznamzpravy.cz/rss',                domain: 'seznamzpravy.cz',  color: '#cc0000' },
+    { name: 'iROZHLAS',      url: 'https://www.irozhlas.cz/rss/irozhlas',           domain: 'irozhlas.cz',      color: '#cc0000' },
+    { name: 'ČT24',          url: 'https://ct24.ceskatelevize.cz/rss/hlavni-zpravy', domain: 'ceskatelevize.cz', color: '#3162af' },
+  ];
+  const MAX_ARTICLES = 16;
+  // Odkaz na celkový žebříček – doplňte skutečnou URL
+  const LEADERBOARD_URL = '#zebricek';
+  // Mřížka z Figmy (5395:70284): 288 px, 6×6, buňky 48 px, bloky 2×3. Obtížnost = počet předvyplněných čísel.
+  const DIFFS = {
+    easy:   { label: 'Lehká',   n: 6, br: 2, bc: 3, clues: 20 },
+    medium: { label: 'Střední', n: 6, br: 2, bc: 3, clues: 15 },
+    hard:   { label: 'Těžká',   n: 6, br: 2, bc: 3, clues: 11 },
+  };
+
+  /* ================= Ikony z Figmy ================= */
+  const IC = {
+    hra: '<svg width="16" height="16" viewBox="0 0 16 16" fill="none"><rect x="2" y="6" width="12" height="4" stroke-width="2" stroke-linejoin="round" stroke="#CC0000"/><rect x="6" y="6" width="4" height="4" stroke-width="2" stroke-linejoin="round" stroke="#CC0000"/><rect x="6" y="10" width="4" height="4" stroke-width="2" stroke-linejoin="round" stroke="#CC0000"/><rect x="10" y="2" width="4" height="4" stroke-width="2" stroke-linejoin="round" stroke="#CC0000"/></svg>',
+    close: c => `<svg width="24" height="24" viewBox="0 0 24 24" fill="none"><path d="M13.414 12L17.707 7.707C17.901 7.513 17.999 7.254 18 7C18.001 6.742 17.904 6.49 17.707 6.293C17.512 6.098 17.257 6 17 6C16.744 6 16.488 6.098 16.293 6.293L12 10.586L7.707 6.293C7.512 6.098 7.256 6 7 6C6.744 6 6.489 6.098 6.293 6.293C6.098 6.488 6 6.744 6 7C6 7.256 6.098 7.512 6.293 7.707L10.586 12L6.293 16.293C6.098 16.488 6 16.744 6 17C6 17.256 6.098 17.512 6.293 17.707C6.488 17.902 6.744 18 7 18C7.256 18 7.513 17.902 7.707 17.707L12 13.414L16.293 17.707C16.488 17.902 16.744 18 17 18C17.256 18 17.513 17.902 17.707 17.707C17.901 17.513 18 17.254 18 17C18 16.746 17.904 16.49 17.707 16.293L13.414 12Z" fill-rule="evenodd" clip-rule="evenodd" fill="${c}"/></svg>`,
+    help: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none"><g transform="translate(2 2)"><path fill="#111111" d="M9.95 16c.35 0 .646-.121.888-.363.241-.241.362-.537.362-.887s-.12-.646-.362-.888A1.207 1.207 0 0 0 9.95 13.5c-.35 0-.646.12-.887.362a1.207 1.207 0 0 0-.363.888c0 .35.12.646.363.887.241.242.537.363.887.363ZM10 20a9.738 9.738 0 0 1-3.9-.788 10.099 10.099 0 0 1-3.175-2.137A10.098 10.098 0 0 1 .788 13.9 9.738 9.738 0 0 1 0 10c0-1.383.263-2.683.788-3.9a10.099 10.099 0 0 1 2.137-3.175A10.099 10.099 0 0 1 6.1.788 9.738 9.738 0 0 1 10 0c1.383 0 2.683.263 3.9.788a10.099 10.099 0 0 1 3.175 2.137A10.099 10.099 0 0 1 19.212 6.1 9.738 9.738 0 0 1 20 10a9.738 9.738 0 0 1-.788 3.9 10.098 10.098 0 0 1-2.137 3.175 10.099 10.099 0 0 1-3.175 2.137A9.738 9.738 0 0 1 10 20Zm0-2c2.233 0 4.125-.775 5.675-2.325C17.225 14.125 18 12.233 18 10c0-2.233-.775-4.125-2.325-5.675C14.125 2.775 12.233 2 10 2c-2.233 0-4.125.775-5.675 2.325C2.775 5.875 2 7.767 2 10c0 2.233.775 4.125 2.325 5.675C5.875 17.225 7.767 18 10 18Zm.1-12.3c.417 0 .78.133 1.087.4.309.267.463.6.463 1 0 .367-.112.692-.338.975a5.6 5.6 0 0 1-.762.8c-.383.333-.72.7-1.013 1.1-.291.4-.437.85-.437 1.35 0 .233.088.43.263.588.175.158.379.237.612.237.25 0 .463-.083.638-.25.175-.167.287-.375.337-.625.067-.35.217-.662.45-.937.233-.275.483-.538.75-.788.383-.367.712-.767.987-1.2.275-.433.413-.917.413-1.45 0-.85-.346-1.546-1.038-2.088C11.821 4.271 11.017 4 10.1 4c-.633 0-1.238.133-1.812.4-.575.267-1.013.675-1.313 1.225a.948.948 0 0 0-.112.637.842.842 0 0 0 .337.513c.233.133.475.175.725.125s.458-.192.625-.425c.183-.25.413-.442.688-.575.275-.133.562-.2.862-.2Z"/></g></svg>',
+    refresh: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none"><path transform="translate(4 4)" d="M8 16C5.76667 16 3.875 15.225 2.325 13.675C0.775 12.125 0 10.2333 0 8C0 5.76667 0.775 3.875 2.325 2.325C3.875 0.775 5.76667 0 8 0C9.15 0 10.25 0.2375 11.3 0.7125C12.35 1.1875 13.25 1.86667 14 2.75V1C14 0.716667 14.0958 0.479167 14.2875 0.2875C14.4792 0.0958333 14.7167 0 15 0C15.2833 0 15.5208 0.0958333 15.7125 0.2875C15.9042 0.479167 16 0.716667 16 1V6C16 6.28333 15.9042 6.52083 15.7125 6.7125C15.5208 6.90417 15.2833 7 15 7H10C9.71667 7 9.47917 6.90417 9.2875 6.7125C9.09583 6.52083 9 6.28333 9 6C9 5.71667 9.09583 5.47917 9.2875 5.2875C9.47917 5.09583 9.71667 5 10 5H13.2C12.6667 4.06667 11.9375 3.33333 11.0125 2.8C10.0875 2.26667 9.08333 2 8 2C6.33333 2 4.91667 2.58333 3.75 3.75C2.58333 4.91667 2 6.33333 2 8C2 9.66667 2.58333 11.0833 3.75 12.25C4.91667 13.4167 6.33333 14 8 14C9.13333 14 10.1708 13.7125 11.1125 13.1375C12.0542 12.5625 12.7833 11.7917 13.3 10.825C13.4333 10.5917 13.6208 10.4292 13.8625 10.3375C14.1042 10.2458 14.35 10.2417 14.6 10.325C14.8667 10.4083 15.0583 10.5833 15.175 10.85C15.2917 11.1167 15.2833 11.3667 15.15 11.6C14.4667 12.9333 13.4917 14 12.225 14.8C10.9583 15.6 9.55 16 8 16Z" fill="#111111"/></svg>',
+    overflow: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none"><path d="M20 12C20 10.896 19.104 10 18 10C16.896 10 16 10.896 16 12C16 13.104 16.896 14 18 14C19.104 14 20 13.104 20 12M14 12C14 10.896 13.104 10 12 10C10.896 10 10 10.896 10 12C10 13.104 10.896 14 12 14C13.104 14 14 13.104 14 12M6 14C4.896 14 4 13.104 4 12C4 10.896 4.896 10 6 10C7.104 10 8 10.896 8 12C8 13.104 7.104 14 6 14" fill-rule="evenodd" clip-rule="evenodd" fill="#AAAAAA"/></svg>',
+    like: '<svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M11.5 1C10.077 1 8.824 1.673 8 2.703C7.176 1.673 5.923 1 4.5 1C2.015 1 0 3.015 0 5.5C0 11.5 8 15 8 15C8 15 16 11.5 16 5.5C16 3.015 13.985 1 11.5 1M11.5 3C12.879 3 14 4.121 14 5.5C14 8.861 10.201 11.594 8.00001 12.772C5.79601 11.593 2.00001 8.86 2.00001 5.5C2.00001 4.121 3.12101 3 4.50001 3C6.31701 3 8.00001 5 8.00001 5C8.00001 5 9.65901 3 11.5 3" fill-rule="evenodd" clip-rule="evenodd" fill="#111111"/></svg>',
+    comment: '<svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path transform="translate(2 1)" d="M0 5.848C0 2.588 2.934 0 6.5 0S13 2.588 13 5.848c0 3.26-2.934 5.848-6.5 5.848-.683 0-1.353-.095-1.991-.279L1.601 12.62c-1.469.609-1.469.609-.85-.926l.85-2c-1.019-1.049-1.601-2.403-1.601-3.846Z" stroke="#111111" stroke-width="1.75"/></svg>',
+    backspace: '<svg width="20" height="20" viewBox="0 0 20 20" fill="none"><path transform="translate(1.67 3.33)" d="M7.83333 10L10 7.83333L12.1667 10L13.3333 8.83333L11.1667 6.66667L13.3333 4.5L12.1667 3.33333L10 5.5L7.83333 3.33333L6.66667 4.5L8.83333 6.66667L6.66667 8.83333L7.83333 10ZM5.83333 13.3333C5.56944 13.3333 5.31944 13.2743 5.08333 13.1562C4.84722 13.0382 4.65278 12.875 4.5 12.6667L0 6.66667L4.5 0.666667C4.65278 0.458333 4.84722 0.295139 5.08333 0.177083C5.31944 0.0590278 5.56944 0 5.83333 0H15C15.4583 0 15.8507 0.163194 16.1771 0.489583C16.5035 0.815972 16.6667 1.20833 16.6667 1.66667V11.6667C16.6667 12.125 16.5035 12.5174 16.1771 12.8437C15.8507 13.1701 15.4583 13.3333 15 13.3333H5.83333ZM2.08333 6.66667L5.83333 11.6667H15V1.66667H5.83333L2.08333 6.66667Z" fill="#111111"/></svg>',
+    vysv: '<svg width="20" height="20" viewBox="0 0 20 20" fill="none"><rect width="20" height="20" rx="10" fill="#f4f4f4"/><path d="M10.8545 12.416H9.11133C9.10677 12.1654 9.10449 12.0127 9.10449 11.958C9.10449 11.3929 9.19792 10.9281 9.38477 10.5635C9.57161 10.1989 9.94531 9.78874 10.5059 9.33301C11.0664 8.87728 11.4014 8.57878 11.5107 8.4375C11.6794 8.21419 11.7637 7.9681 11.7637 7.69922C11.7637 7.32552 11.6133 7.00651 11.3125 6.74219C11.0163 6.47331 10.6152 6.33887 10.1094 6.33887C9.62175 6.33887 9.21387 6.47786 8.88574 6.75586C8.55762 7.03385 8.33203 7.45768 8.20898 8.02734L6.44531 7.80859C6.49544 6.99284 6.8418 6.30013 7.48438 5.73047C8.13151 5.16081 8.97917 4.87598 10.0273 4.87598C11.1302 4.87598 12.0075 5.16536 12.6592 5.74414C13.3109 6.31836 13.6367 6.98828 13.6367 7.75391C13.6367 8.17773 13.516 8.57878 13.2744 8.95703C13.0374 9.33529 12.527 9.85026 11.7432 10.502C11.3376 10.8392 11.0846 11.1104 10.9844 11.3154C10.8887 11.5205 10.8454 11.8874 10.8545 12.416ZM9.11133 15V13.0791H11.0322V15H9.11133Z" fill="#666666"/></svg>',
+  };
+  const illu = () => document.getElementById('illu').innerHTML;
+
+  /* ================= Stav ================= */
+  const state = { choosing: false, variant: 'B', pos: 1, diff: 'easy', hidden: false, playing: false, articles: [], source: 'loading' };
+  const $ = s => document.querySelector(s);
+  const feedEl = $('#feed');
+
+  /* ================= Utility ================= */
+  const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const hash = s => { let h = 2166136261; for (const ch of String(s)) { h ^= ch.charCodeAt(0); h = Math.imul(h, 16777619); } return h >>> 0; };
+  function mulberry(seed){ return () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+  const shuffle = (a, r) => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+  const strip = html => { const d = document.createElement('div'); d.innerHTML = html || ''; return (d.textContent || '').replace(/\s+/g, ' ').trim(); };
+  function ago(d){
+    if (!d || isNaN(d)) return '';
+    const m = Math.round((Date.now() - d) / 60000);
+    if (m < 1) return 'Právě teď';
+    if (m < 60) return m === 1 ? 'Před minutou' : `Před ${m} minutami`;
+    const h = Math.round(m / 60);
+    if (h < 24) return h === 1 ? 'Před hodinou' : `Před ${h} hodinami`;
+    const dd = Math.round(h / 24);
+    return dd === 1 ? 'Včera' : `Před ${dd} dny`;
+  }
+  const todayKey = () => { const d = new Date(); return `${d.getFullYear()}-${d.getMonth()+1}-${d.getDate()}`; };
+  const todayLabel = () => { const d = new Date(); const w = d.toLocaleDateString('cs-CZ', { weekday: 'long' }); return `${w[0].toUpperCase()}${w.slice(1)} ${d.getDate()}.${d.getMonth()+1}.`; };
+  const fmtTime = s => [Math.floor(s / 3600), Math.floor(s / 60) % 60, s % 60].map(x => String(x).padStart(2, '0')).join(':');
+  const store = {
+    get(k, f){ try { const v = localStorage.getItem('szhra:' + k); return v == null ? f : JSON.parse(v); } catch { return f; } },
+    set(k, v){ try { localStorage.setItem('szhra:' + k, JSON.stringify(v)); } catch {} },
+  };
+
+  /* ================= RSS (rss2json → allorigins → ukázková data) ================= */
+  const imgFromHtml = html => { const m = /<img[^>]+src=["']([^"']+)/i.exec(html || ''); return m ? m[1] : ''; };
+  async function viaRss2json(feed){
+    const r = await fetch('https://api.rss2json.com/v1/api.json?rss_url=' + encodeURIComponent(feed.url));
+    if (!r.ok) throw new Error('rss2json ' + r.status);
+    const j = await r.json();
+    if (j.status !== 'ok' || !Array.isArray(j.items)) throw new Error('rss2json bad');
+    return j.items.map(it => ({
+      title: it.title, link: it.link,
+      date: new Date((it.pubDate || '').replace(' ', 'T') + (/(Z|[+-]\d\d:?\d\d)$/.test(it.pubDate || '') ? '' : 'Z')).getTime(),
+      img: it.thumbnail || (it.enclosure && it.enclosure.link) || imgFromHtml(it.description) || imgFromHtml(it.content),
+      desc: strip(it.description), feed,
+    }));
+  }
+  async function viaAllorigins(feed){
+    const r = await fetch('https://api.allorigins.win/raw?url=' + encodeURIComponent(feed.url));
+    if (!r.ok) throw new Error('allorigins ' + r.status);
+    const xml = new DOMParser().parseFromString(await r.text(), 'text/xml');
+    const items = [...xml.querySelectorAll('item')];
+    if (!items.length) throw new Error('allorigins empty');
+    return items.map(it => {
+      const g = sel => it.getElementsByTagName(sel)[0];
+      const enc = g('enclosure'), mc = g('media:content'), mt = g('media:thumbnail');
+      const descHtml = g('description')?.textContent;
+      return {
+        title: g('title')?.textContent?.trim(), link: g('link')?.textContent?.trim(),
+        date: new Date(g('pubDate')?.textContent || '').getTime(),
+        img: (enc && /image/.test(enc.getAttribute('type') || 'image') && enc.getAttribute('url')) || mc?.getAttribute('url') || mt?.getAttribute('url') || imgFromHtml(descHtml),
+        desc: strip(descHtml), feed,
+      };
+    });
+  }
+  async function loadFeed(feed){ try { return await viaRss2json(feed); } catch { return await viaAllorigins(feed); } }
+
+  const SAMPLE = [
+    ['Zima se vrací: meteorologové hlásí první souvislou sněhovou pokrývku i v nížinách', 'Sněžit má od středy, na horách napadne až třicet centimetrů. Řidiči by měli počítat s komplikacemi.', 0],
+    ['Mezi japonským čajovým domkem a českou chalupou. Dřevostavba v krajině získala cenu', 'Malý dům ze dřeva a skla stojí na okraji lesa a otevírá se do krajiny ze všech stran.', 1],
+    ['Nová tramvajová trať má termín. Stavět se začne na jaře', 'Dopravní podnik zveřejnil harmonogram stavby i plánované objízdné trasy.', 2],
+    ['Vědci vyvinuli baterii, která se nabije za pět minut', 'Nový typ článku vydrží podle autorů tisíce cyklů bez znatelné ztráty kapacity.', 3],
+    ['Vánoční trhy lákají rekordní počty návštěvníků', 'Organizátoři hlásí plná náměstí, ceny svařeného vína se ale meziročně zvedly.', 0],
+    ['Hokejisté vstoupili do turnaje vítězně, rozhodla až třetí třetina', 'Rozhodující gól padl necelé tři minuty před koncem základní hrací doby.', 2],
+  ];
+  const sampleArticles = () => SAMPLE.map(([title, desc, fi], i) => ({ title, desc, link: '#', date: Date.now() - (i * 47 + 12) * 60000, img: '', feed: FEEDS[fi], sample: true }));
+
+  async function loadArticles(){
+    state.source = 'loading'; renderStatus(); renderFeed();
+    const results = await Promise.allSettled(FEEDS.map(loadFeed));
+    const pools = results.filter(r => r.status === 'fulfilled').map(r => r.value.filter(a => a.title && a.link).sort((a, b) => (b.date || 0) - (a.date || 0)).slice(0, 8));
+    const okNames = results.map((r, i) => r.status === 'fulfilled' ? FEEDS[i].name : null).filter(Boolean);
+    let list = [];
+    for (let i = 0; list.length < MAX_ARTICLES && pools.some(p => p[i]); i++) for (const p of pools) if (p[i] && list.length < MAX_ARTICLES) list.push(p[i]);
+    const seen = new Set(); list = list.filter(a => !seen.has(a.link) && seen.add(a.link));
+    if (list.length) { state.articles = list; state.source = { live: true, names: okNames }; }
+    else { state.articles = sampleArticles(); state.source = { live: false }; }
+    renderStatus(); renderFeed();
+  }
+  function renderStatus(){
+    const el = $('#srcStatus');
+    if (state.source === 'loading') { el.innerHTML = '<span class="dot"></span><span>Načítám články z RSS…</span>'; return; }
+    el.innerHTML = state.source.live
+      ? `<span class="dot ok"></span><span>Živě z RSS: ${esc(state.source.names.join(', '))}</span>`
+      : `<span class="dot warn"></span><span>RSS se nepodařilo načíst (proxy nebo CORS), zobrazuji ukázková data.</span>`;
+  }
+
+  /* ================= Render: článek ================= */
+  function articleCard(a){
+    const h = hash(a.link + a.title);
+    const likes = 5 + (h % 180), comments = (h >>> 8) % 60;
+    const grad = `linear-gradient(135deg, ${a.feed.color}, #111111)`;
+    const ph = `<div class="ph" style="background:${grad}">${esc(a.feed.name)}</div>`;
+    const media = a.img ? `<img src="${esc(a.img)}" alt="" loading="lazy" referrerpolicy="no-referrer" data-ph="${esc(a.feed.name)}" data-grad="${grad}">` : ph;
+    const target = a.sample ? '' : ' target="_blank" rel="noopener"';
+    const desc = (a.desc || '').slice(0, 180);
+    return `
+    <article class="vse article">
+      <div class="hlavicka">
+        <div class="redakce">
+          <img src="https://www.google.com/s2/favicons?domain=${a.feed.domain}&sz=32" alt="" onerror="this.outerHTML='<span class=&quot;fav&quot; style=&quot;background:${a.feed.color}&quot;>${esc(a.feed.name[0])}</span>'">
+          <span class="name">${esc(a.feed.name)}</span>
+        </div>
+        <button class="icon-btn" aria-label="Další volby">${IC.overflow}</button>
+      </div>
+      <div class="content">
+        <a class="cover" href="${esc(a.link)}"${target}>${media}</a>
+        <div class="text-block">
+          <div class="nadpis">
+            <a class="title" href="${esc(a.link)}"${target}>${esc(a.title)}</a>
+            <div class="meta">
+              <span class="time">${esc(ago(a.date))}</span>
+              ${desc ? `<span class="desc">${esc(desc)}</span>` : ''}
+            </div>
+          </div>
+          <div class="reakce"><span>${IC.like} Líbí se <b>${likes}</b></span><span>${IC.comment} Komentáře <b>${comments}</b></span></div>
+        </div>
+      </div>
+    </article>`;
+  }
+  function skeleton(){
+    return `<article class="vse article skel"><div class="hlavicka"><div class="redakce"><span class="fav" style="background:rgba(0,0,0,.12)"></span><span class="bar" style="width:80px;margin:0"></span></div></div><div class="content"><div class="cover"></div><div class="bar" style="width:80%"></div><div class="bar" style="width:55%"></div></div></article>`;
+  }
+
+  /* ================= Render: karta Seznam hra ================= */
+  function gameHeader(withHelp, closeColor = '#111111', withRefresh = false){
+    return `
+      <div class="hlavicka">
+        <div class="redakce">${IC.hra}<span class="name">Seznam hra</span></div>
+        <div class="icons"${withRefresh ? ' style="gap:12px"' : ''}>
+          ${withRefresh ? `<button class="icon-btn" data-act="restart" aria-label="Začít hru znovu" title="Začít znovu">${IC.refresh}</button>`
+            : withHelp ? `<button class="icon-btn" data-act="help" aria-label="Nápověda">${IC.help}</button>` : ''}
+          <button class="icon-btn" data-act="dismiss" aria-label="Skrýt">${IC.close(closeColor)}</button>
+        </div>
+      </div>`;
+  }
+  function gameCard(){
+    if (state.playing) return `<article class="vse" id="gameCard">${gameHeader(false, '#111111', true)}<div class="play" id="play"></div></article>`;
+    const played = store.get('played:' + todayKey(), null);
+    const diffBtns = Object.entries(DIFFS).map(([k, d]) => `<button data-diff="${k}" aria-pressed="${state.diff === k}">${d.label}</button>`).join('');
+    const hero = `<div class="hero"><h3>Mini Sudoku<br>na dnešní den</h3>${illu()}</div>`;
+    const playedNote = played ? `<div class="played">Dnešní hru máš za sebou za ${fmtTime(played.secs)}</div>` : '';
+    if (state.variant === 'A' && !state.choosing) return `
+    <article class="vse" id="gameCard">${gameHeader(false)}
+      <div class="game-body">
+        ${hero}
+        <div class="actions">
+          <button class="btn red" data-act="try">Vyzkoušet hru</button>
+          <button class="btn grey" data-act="optout">Nechci dostávat hry</button>
+          <button class="explore" data-act="explore">Prozkoumat jiné hry</button>
+        </div>
+        ${playedNote}
+      </div>
+    </article>`;
+    return `
+    <article class="vse" id="gameCard">${gameHeader(true)}
+      <div class="game-body">
+        <div class="intro">
+          ${hero}
+          <p class="gdesc">Zjednodušená verze klasického sudoku. Zvolte si obtížnost a užijte si hru. <button data-act="help">Více</button></p>
+        </div>
+        <div class="actions">
+          <div class="obtiznost" role="group" aria-label="Obtížnost">${diffBtns}</div>
+          <button class="btn red" data-act="play">${played ? 'Hrát znovu' : 'Spustit dnešní hru'}</button>
+        </div>
+        ${playedNote}
+      </div>
+    </article>`;
+  }
+
+  function renderFeed(){
+    const items = state.source === 'loading' ? Array(3).fill(null) : state.articles;
+    const parts = items.map(a => a ? articleCard(a) : skeleton());
+    if (!state.hidden) parts.splice(Math.min(state.pos, parts.length), 0, gameCard());
+    feedEl.innerHTML = parts.join('');
+    feedEl.querySelectorAll('img[data-ph]').forEach(img => img.addEventListener('error', () => {
+      img.outerHTML = `<div class="ph" style="background:${img.dataset.grad}">${esc(img.dataset.ph)}</div>`;
+    }, { once: true }));
+    if (state.playing) drawGame();
+  }
+
+  /* ================= Interakce ve feedu ================= */
+  let undoFn = null, toastT;
+  function toast(text, undo){
+    $('#toastText').textContent = text; undoFn = undo || null;
+    $('#toastUndo').style.display = undo ? '' : 'none';
+    $('#toast').classList.add('show');
+    clearTimeout(toastT); toastT = setTimeout(() => $('#toast').classList.remove('show'), 3500);
+  }
+  $('#toastUndo').onclick = () => { if (undoFn) undoFn(); $('#toast').classList.remove('show'); };
+
+  feedEl.addEventListener('click', e => {
+    const d = e.target.closest('[data-diff]');
+    if (d) { state.diff = d.dataset.diff; renderFeed(); return; }
+    const cell = e.target.closest('.cell');
+    if (cell && !game.won) { game.sel = [+cell.dataset.r, +cell.dataset.c]; drawGame(); return; }
+    const k = e.target.closest('[data-key]');
+    if (k) { setValue(k.dataset.key === 'del' ? 0 : +k.dataset.key); return; }
+    const b = e.target.closest('[data-act]'); if (!b) return;
+    const act = b.dataset.act;
+    if (act === 'try') { state.choosing = true; renderFeed(); return; }
+    if (act === 'play') startGame(state.diff);
+    if (act === 'close-game') stopGame();
+    if (act === 'restart') { startGame(game.diff); toast('Hra začíná znovu'); }
+    if (act === 'dismiss') { stopGame(true); state.hidden = true; renderFeed(); toast('Karta skryta', () => { state.hidden = false; renderFeed(); }); }
+    if (act === 'optout') { state.hidden = true; renderFeed(); toast('Hry už ve feedu neuvidíte', () => { state.hidden = false; renderFeed(); }); }
+    if (act === 'explore') toast('Rozcestník her je v přípravě');
+    if (act === 'leaderboard' && LEADERBOARD_URL.startsWith('#')) { e.preventDefault(); toast('Celkový žebříček zatím nemá adresu'); }
+    if (act === 'help') toast('Doplňte čísla tak, aby se v řádku, sloupci ani bloku neopakovala');
+  });
+
+  $('#menufeed').addEventListener('click', e => {
+    const b = e.target.closest('.chip'); if (!b) return;
+    $('#menufeed').querySelectorAll('.chip').forEach(x => x.setAttribute('aria-pressed', x === b));
+  });
+
+  function bindSeg(id, attr, key, cast = v => v){
+    const seg = $(id);
+    seg.addEventListener('click', e => {
+      const b = e.target.closest('button'); if (!b) return;
+      state[key] = cast(b.dataset[attr]);
+      seg.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b));
+      stopGame(true); state.hidden = false; state.choosing = false; renderFeed();
+      $('#gameCard')?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+    });
+  }
+  bindSeg('#variantSeg', 'v', 'variant');
+  bindSeg('#posSeg', 'p', 'pos', Number);
+  $('#resetCard').onclick = () => { state.hidden = false; renderFeed(); };
+  $('#reload').onclick = loadArticles;
+
+  /* ================= Sudoku engine ================= */
+  function solvedGrid(cfg, r){
+    const { n, br, bc } = cfg;
+    const base = (row, col) => (bc * (row % br) + Math.floor(row / br) + col) % n;
+    const rows = shuffle([...Array(n / br).keys()], r).flatMap(b => shuffle([...Array(br).keys()], r).map(i => b * br + i));
+    const cols = shuffle([...Array(n / bc).keys()], r).flatMap(s => shuffle([...Array(bc).keys()], r).map(i => s * bc + i));
+    const digits = shuffle([...Array(n).keys()].map(x => x + 1), r);
+    return rows.map(row => cols.map(col => digits[base(row, col)]));
+  }
+  function canPlace(g, cfg, row, col, v){
+    const { n, br, bc } = cfg;
+    for (let i = 0; i < n; i++) if (g[row][i] === v || g[i][col] === v) return false;
+    const r0 = row - row % br, c0 = col - col % bc;
+    for (let i = 0; i < br; i++) for (let j = 0; j < bc; j++) if (g[r0 + i][c0 + j] === v) return false;
+    return true;
+  }
+  function countSolutions(g, cfg, limit = 2){
+    let count = 0;
+    (function solve(){
+      if (count >= limit) return;
+      for (let r = 0; r < cfg.n; r++) for (let c = 0; c < cfg.n; c++) if (!g[r][c]) {
+        for (let v = 1; v <= cfg.n; v++) if (canPlace(g, cfg, r, c, v)) { g[r][c] = v; solve(); g[r][c] = 0; if (count >= limit) return; }
+        return;
+      }
+      count++;
+    })();
+    return count;
+  }
+  function makePuzzle(diffKey){
+    const cfg = DIFFS[diffKey];
+    const r = mulberry(hash(todayKey() + diffKey));
+    const sol = solvedGrid(cfg, r), puz = sol.map(row => row.slice());
+    let clues = cfg.n * cfg.n;
+    for (const idx of shuffle([...Array(cfg.n * cfg.n).keys()], r)) {
+      if (clues <= cfg.clues) break;
+      const rr = Math.floor(idx / cfg.n), cc = idx % cfg.n, keep = puz[rr][cc];
+      puz[rr][cc] = 0;
+      if (countSolutions(puz.map(x => x.slice()), cfg) !== 1) puz[rr][cc] = keep; else clues--;
+    }
+    return { cfg, sol, puz };
+  }
+
+  /* ================= Hra v kartě ================= */
+  const game = { diff: 'easy', cfg: null, sol: null, puz: null, cur: null, sel: null, t0: 0, tick: null, won: false, secs: 0 };
+
+  function startGame(diffKey){
+    const { cfg, sol, puz } = makePuzzle(diffKey);
+    const first = puz.flat().findIndex(v => !v);
+    Object.assign(game, { diff: diffKey, cfg, sol, puz, cur: puz.map(r => r.slice()), sel: first >= 0 ? [Math.floor(first / cfg.n), first % cfg.n] : null, won: false, secs: 0, t0: Date.now() });
+    state.playing = true; renderFeed();
+    $('#gameCard')?.scrollIntoView({ block: 'start', behavior: 'smooth' });
+    clearInterval(game.tick);
+    game.tick = setInterval(() => {
+      if (game.won) return;
+      game.secs = Math.floor((Date.now() - game.t0) / 1000);
+      const t = $('#timer'); if (t) t.textContent = fmtTime(game.secs);
+    }, 500);
+  }
+  function stopGame(silent){
+    clearInterval(game.tick);
+    if (!state.playing) return;
+    state.playing = false;
+    if (!silent) renderFeed();
+  }
+
+  function wrongSet(){
+    const { n, br, bc } = game.cfg, g = game.cur, bad = new Set();
+    for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) {
+      const v = g[r][c]; if (!v || game.puz[r][c]) continue;
+      let clash = false;
+      for (let i = 0; i < n; i++) if ((i !== c && g[r][i] === v) || (i !== r && g[i][c] === v)) clash = true;
+      const r0 = r - r % br, c0 = c - c % bc;
+      for (let i = 0; i < br; i++) for (let j = 0; j < bc; j++) { const rr = r0 + i, cc = c0 + j; if ((rr !== r || cc !== c) && g[rr][cc] === v) clash = true; }
+      if (clash) bad.add(r * n + c);
+    }
+    return bad;
+  }
+
+  function drawGame(){
+    const el = $('#play'); if (!el) return;
+    const { n, br, bc } = game.cfg, size = 288 / n, bad = wrongSet();
+    const [sr, sc] = game.sel || [-1, -1];
+    let cells = '';
+    for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) {
+      const v = game.cur[r][c], given = !!game.puz[r][c];
+      const cls = ['cell']; if (given) cls.push('given'); if (c === n - 1) cls.push('lc'); if (r === n - 1) cls.push('lr');
+      if (r === 0 && c === 0) cls.push('tl'); if (r === 0 && c === n - 1) cls.push('tr');
+      if (r === n - 1 && c === 0) cls.push('bl'); if (r === n - 1 && c === n - 1) cls.push('br'); if (bad.has(r * n + c)) cls.push('wrong');
+      if (r === sr && c === sc && !game.won) cls.push('sel'); if (game.won) cls.push('win');
+      cells += `<div class="${cls.join(' ')}" data-r="${r}" data-c="${c}" role="gridcell" aria-label="Řádek ${r + 1}, sloupec ${c + 1}${v ? ', ' + v : ''}" style="${game.won ? `animation-delay:${(r + c) * 40}ms` : ''}">${v || ''}</div>`;
+    }
+    let bars = '';
+    for (let c = bc; c < n; c += bc) bars += `<span class="bar-v" style="left:${c * size - 2}px"></span>`;
+    for (let r = br; r < n; r += br) bars += `<span class="bar-h" style="top:${r * size - 2}px"></span>`;
+
+    const counts = Array(n + 1).fill(0); game.cur.flat().forEach(v => counts[v]++);
+    const keys = [...Array(n).keys()].map(i => `<button class="key" data-key="${i + 1}" ${counts[i + 1] >= n ? 'disabled' : ''}>${i + 1}</button>`);
+    keys.push(`<button class="key" data-key="del" aria-label="Smazat">${IC.backspace}</button>`);
+    const rows = []; for (let i = 0; i < keys.length; i += 4) rows.push(`<div class="krow">${keys.slice(i, i + 4).join('')}</div>`);
+
+    el.innerHTML = `
+      <div class="play-top">
+        <div class="play-head">
+          <h3>Mini Sudoku</h3>
+          <div class="timer" id="timer">${fmtTime(game.secs)}</div>
+        </div>
+        <div class="games" role="grid" aria-label="Sudoku ${n}×${n}" style="grid-template-columns:repeat(${n},1fr);grid-template-rows:repeat(${n},1fr)">${cells}${bars}</div>
+      </div>
+      ${game.won
+        ? `<div class="done"><p>Vyřešeno za ${fmtTime(game.secs)}.<br>Zítra vás čeká nové zadání.</p><a class="game-link" href="${LEADERBOARD_URL}" data-act="leaderboard">Celkový žebříček</a><button class="btn red" data-act="close-game">Zpět do feedu</button></div>`
+        : `<div class="klavesnice">${rows.join('')}</div>`}`;
+  }
+
+  function setValue(v){
+    if (!state.playing || game.won || !game.sel) return;
+    const [r, c] = game.sel; if (game.puz[r][c]) return;
+    game.cur[r][c] = v;
+    if (game.cur.every((row, i) => row.every((x, j) => x === game.sol[i][j]))) {
+      game.won = true; clearInterval(game.tick);
+      game.secs = Math.floor((Date.now() - game.t0) / 1000);
+      store.set('played:' + todayKey(), { diff: game.diff, secs: game.secs });
+    }
+    drawGame();
+  }
+
+  document.addEventListener('keydown', e => {
+    if (!state.playing || !game.cfg) return;
+    if (e.target.matches('input')) return;
+    const n = game.cfg.n;
+    if (/^[1-9]$/.test(e.key) && +e.key <= n) return setValue(+e.key);
+    if (e.key === 'Backspace' || e.key === 'Delete' || e.key === '0') return setValue(0);
+    const mv = { ArrowUp: [-1, 0], ArrowDown: [1, 0], ArrowLeft: [0, -1], ArrowRight: [0, 1] }[e.key];
+    if (mv && game.sel && !game.won) { e.preventDefault(); game.sel = [(game.sel[0] + mv[0] + n) % n, (game.sel[1] + mv[1] + n) % n]; drawGame(); }
+  });
+
+  renderStatus(); renderFeed(); loadArticles();
+})();
+</script>
+</body>
+</html>
