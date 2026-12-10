@@ -144,8 +144,6 @@
   .key:hover{background:rgba(0,0,0,.1)}
   .key:disabled{opacity:.4;cursor:default}
   .done{display:flex;flex-direction:column;align-items:center;gap:12px;width:100%}
-  .game-link{font:16px/24px Arial, sans-serif;color:#cc0000}
-  .game-link:hover{text-decoration:underline;color:#990000}
   button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid #7dbfff;outline-offset:2px}
   .done p{margin:0;font:bold 16px/21px Arial, sans-serif;color:var(--game-ink);text-align:center}
 
@@ -612,7 +610,7 @@
         <div class="games" role="grid" aria-label="Sudoku ${n}×${n}" style="grid-template-columns:repeat(${n},1fr);grid-template-rows:repeat(${n},1fr)">${cells}${bars}</div>
       </div>
       ${game.won
-        ? `<div class="done"><p>Vyřešeno za ${fmtTime(game.secs)}.<br>Zítra vás čeká nové zadání.</p><a class="game-link" href="${LEADERBOARD_URL}" data-act="leaderboard">Celkový žebříček</a><button class="btn red" data-act="close-game">Zpět do feedu</button></div>`
+        ? `<div class="done"><p>Vyřešeno za ${fmtTime(game.secs)}.<br>Zítra vás čeká nové zadání.</p><a class="btn red" href="${LEADERBOARD_URL}" data-act="leaderboard">Zobrazit žebříček</a></div>`
         : `<div class="klavesnice">${rows.join('')}</div>`}`;
   }
 

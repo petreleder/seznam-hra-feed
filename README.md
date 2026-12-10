@@ -34,6 +34,6 @@ Stačí otevřít `index.html` v prohlížeči. Celý prototyp je jeden soubor b
 
 ## K doplnění
 
-- `LEADERBOARD_URL` ve skriptu: adresa celkového žebříčku (zatím jen upozornění).
+- `LEADERBOARD_URL` ve skriptu: adresa žebříčku pro tlačítko „Zobrazit žebříček“ po vyřešení hry (zatím jen upozornění).
 - Napojení na interní API feedu místo veřejných RSS (`FEEDS` / `loadArticles`).
 - Počty „Líbí se“ a „Komentáře“ jsou zástupné hodnoty.
