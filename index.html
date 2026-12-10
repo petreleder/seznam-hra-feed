@@ -110,7 +110,7 @@
   .btn.grey:hover{background:rgba(0,0,0,.1)}
   .explore{align-self:center;padding-top:4px;font:14px/20px Arial, sans-serif;color:#111111}
   .explore:hover{text-decoration:underline}
-  .played{font:14px/20px Arial, sans-serif;color:var(--muted);text-align:center;margin-top:-20px}
+  .played{font:14px/20px Arial, sans-serif;color:var(--muted);text-align:center;margin:0}
 
   /* ---------- hra v kartě (5395:70284) ---------- */
   /* Frame 5415:70856: pad 32/32/40/32, gap 32 (blok → klávesnice), gap 20 (nadpis → mřížka), gap 10 (nadpis ↔ časovač) */
@@ -412,11 +412,11 @@
       <div class="game-body">
         ${hero}
         <div class="actions">
+          ${playedNote}
           <button class="btn red" data-act="try">Vyzkoušet hru</button>
           <button class="btn grey" data-act="optout">Nechci dostávat hry</button>
           <button class="explore" data-act="explore">Prozkoumat jiné hry</button>
         </div>
-        ${playedNote}
       </div>
     </article>`;
     return `
@@ -427,10 +427,10 @@
           <p class="gdesc">Zjednodušená verze klasického sudoku. Zvolte si obtížnost a užijte si hru. <button data-act="help">Více</button></p>
         </div>
         <div class="actions">
+          ${playedNote}
           <div class="obtiznost" role="group" aria-label="Obtížnost">${diffBtns}</div>
           <button class="btn red" data-act="play">${played ? 'Hrát znovu' : 'Spustit dnešní hru'}</button>
         </div>
-        ${playedNote}
       </div>
     </article>`;
   }
