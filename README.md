@@ -23,7 +23,7 @@ Stačí otevřít `index.html` v prohlížeči. Celý prototyp je jeden soubor b
   - Lehká 20, Střední 15, Těžká 11 předvyplněných čísel
   - zadání se mění každý den a má jediné řešení
   - časovač, refresh hry, zvýraznění chyb, ovládání i z klávesnice
-- Výchozí stav: varianta B (výběr obtížnosti), karta po 1. článku.
+- Výchozí stav: varianta A (Vyzkoušet hru → výběr obtížnosti), karta po 1. článku.
   Varianty a pozici karty přepíná pracovní verze prototypu s bočním panelem, která v repozitáři není.
 
 ## Design
