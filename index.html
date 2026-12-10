@@ -66,6 +66,7 @@
   .vse{background:#ffffff;border-bottom:5px solid var(--sep);scroll-margin-top:56px}
   .hlavicka{height:34px;padding:5px 8px 5px 16px;display:flex;align-items:center;justify-content:space-between}
   .redakce{display:flex;align-items:center;gap:6px;min-width:0}
+  .redakce.home{cursor:pointer}
   .redakce img,.redakce .fav{width:16px;height:16px;flex:none;border-radius:3px}
   .redakce .fav{display:grid;place-items:center;font:bold 9px/1 Arial;color:#ffffff}
   .redakce .name{font:bold 14px/18px Arial, sans-serif;letter-spacing:-0.0175em;color:#111111;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -376,7 +377,7 @@
   function gameHeader(withHelp, closeColor = '#111111', withRefresh = false){
     return `
       <div class="hlavicka">
-        <div class="redakce">${IC.hra}<span class="name">Seznam hra</span></div>
+        <button class="redakce home" data-act="reset-card" title="Zpět na začátek">${IC.hra}<span class="name">Seznam hra</span></button>
         <div class="icons"${withRefresh ? ' style="gap:12px"' : ''}>
           ${withRefresh ? `<button class="icon-btn" data-act="restart" aria-label="Začít hru znovu" title="Začít znovu">${IC.refresh}</button>`
             : withHelp ? `<button class="icon-btn" data-act="help" aria-label="Nápověda">${IC.help}</button>` : ''}
@@ -449,6 +450,11 @@
     const b = e.target.closest('[data-act]'); if (!b) return;
     const act = b.dataset.act;
     if (act === 'try') { state.choosing = true; renderFeed(); return; }
+    if (act === 'reset-card') {
+      stopGame(true); state.choosing = false; state.variant = 'A';
+      document.querySelectorAll('#variantSeg button').forEach(x => x.setAttribute('aria-pressed', x.dataset.v === 'A'));
+      renderFeed(); return;
+    }
     if (act === 'play') startGame(state.diff);
     if (act === 'close-game') stopGame();
     if (act === 'restart') { startGame(game.diff); toast('Hra začíná znovu'); }
