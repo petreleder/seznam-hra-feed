@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Feed s kartou Seznam hra – prototyp</title>
+<title>Seznam hra ve feedu</title>
 <style>
   /* Paleta LightRed – jediné povolené barvy
      primary-1 #cc0000 · hover-visited #990000 · focus #7dbfff · secondary-1 #ffae00 · secondary-2 #fff5d9
@@ -23,7 +23,8 @@
 
   /* ---------- stage: telefon 375 px + panel prototypu ---------- */
   .stage{min-height:100vh;display:flex;justify-content:center;align-items:flex-start;gap:32px;padding:32px 16px}
-  .phone{width:375px;flex:none;background:#ffffff;border-radius:24px;overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,.24);height:calc(100vh - 64px);min-height:640px;position:relative}
+  /* desktop: pevný rámeček telefonu 375 × 812 */
+  .phone{width:375px;height:812px;flex:none;background:#ffffff;border-radius:24px;overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,.24);position:relative}
   .scroll{height:100%;overflow-y:auto;overscroll-behavior:contain}
   .panel{width:272px;background:#ffffff;border-radius:16px;padding:20px;box-shadow:0 8px 30px rgba(0,0,0,.1);position:sticky;top:32px;font-size:13px}
   .panel h2{font-size:15px;margin:0 0 4px}
@@ -37,11 +38,14 @@
   .status{display:flex;gap:8px;padding:10px;border-radius:10px;background:#f4f4f4;color:#666666;font-size:12px;line-height:1.4}
   .dot{width:8px;height:8px;border-radius:50%;background:#cccccc;flex:none;margin-top:4px}
   .dot.ok{background:#00a201}.dot.warn{background:#ffae00}
-  @media (max-width:720px){
-    body{background:#ffffff}
-    .stage{padding:0;gap:0;flex-direction:column;align-items:center}
-    .phone{width:100%;max-width:375px;border-radius:0;height:100vh;min-height:0;box-shadow:none}
-    .panel{position:static;width:100%;max-width:375px;border-radius:0;box-shadow:none;border-top:1px solid rgba(0,0,0,.06)}
+  /* mobil: přes celou obrazovku, bez rámečku */
+  @media (max-width:600px){
+    html,body{background:#ffffff}
+    .stage{padding:0;gap:0;flex-direction:column;align-items:stretch;min-height:0}
+    .phone{width:100%;height:100vh;height:100dvh;border-radius:0;box-shadow:none}
+    .cover{width:auto;margin:0 16px;aspect-ratio:343/194;height:auto}
+    .search{flex:1;width:auto}
+    .panel{position:static;width:100%;border-radius:0;box-shadow:none;border-top:1px solid rgba(0,0,0,.06)}
   }
 
   /* ---------- Lista (hlavička) ---------- */
@@ -202,26 +206,6 @@
     </div>
     <div class="toast" id="toast"><span id="toastText"></span><button id="toastUndo">Zpět</button></div>
   </div>
-
-  <aside class="panel">
-    <h2>Prototyp: Seznam hra ve feedu</h2>
-    <p>Podle návrhu „Vize HP / Mini Sudoku“. Články se načítají z veřejných RSS.</p>
-    <div class="label">Varianta karty</div>
-    <div class="seg" id="variantSeg">
-      <button data-v="A" aria-pressed="false">A · Vyzkoušet</button>
-      <button data-v="B" aria-pressed="true">B · Obtížnost</button>
-    </div>
-    <div class="label">Pozice ve feedu</div>
-    <div class="seg" id="posSeg">
-      <button data-p="0" aria-pressed="false">Nahoře</button>
-      <button data-p="1" aria-pressed="true">Po 1. článku</button>
-      <button data-p="3" aria-pressed="false">Po 3.</button>
-    </div>
-    <button class="ghost" id="resetCard">Obnovit skrytou kartu</button>
-    <div class="label">Zdroj článků</div>
-    <div class="status" id="srcStatus"><span class="dot"></span><span>Načítám…</span></div>
-    <button class="ghost" id="reload">Načíst znovu</button>
-  </aside>
 </div>
 
 <script>
@@ -343,7 +327,7 @@
     renderStatus(); renderFeed();
   }
   function renderStatus(){
-    const el = $('#srcStatus');
+    const el = $('#srcStatus'); if (!el) return;
     if (state.source === 'loading') { el.innerHTML = '<span class="dot"></span><span>Načítám články z RSS…</span>'; return; }
     el.innerHTML = state.source.live
       ? `<span class="dot ok"></span><span>Živě z RSS: ${esc(state.source.names.join(', '))}</span>`
@@ -480,7 +464,7 @@
   });
 
   function bindSeg(id, attr, key, cast = v => v){
-    const seg = $(id);
+    const seg = $(id); if (!seg) return;
     seg.addEventListener('click', e => {
       const b = e.target.closest('button'); if (!b) return;
       state[key] = cast(b.dataset[attr]);
@@ -491,8 +475,8 @@
   }
   bindSeg('#variantSeg', 'v', 'variant');
   bindSeg('#posSeg', 'p', 'pos', Number);
-  $('#resetCard').onclick = () => { state.hidden = false; renderFeed(); };
-  $('#reload').onclick = loadArticles;
+  if ($('#resetCard')) $('#resetCard').onclick = () => { state.hidden = false; renderFeed(); };
+  if ($('#reload')) $('#reload').onclick = loadArticles;
 
   /* ================= Sudoku engine ================= */
   function solvedGrid(cfg, r){
