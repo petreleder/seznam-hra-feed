@@ -165,6 +165,32 @@
   .tip-arrow{position:absolute;top:0;right:30px;width:18px;height:9px;background:rgba(0,0,0,.72);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);clip-path:polygon(0 100%,50% 0,100% 100%)}
   .tip-body{margin-top:9px;padding:20px 32px;border-radius:16px;background:rgba(0,0,0,.72);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);color:#ffffff;font:14px/18px Arial, sans-serif;white-space:pre-line}
   .tip-body b{font-weight:bold}
+  /* Hledej slovo – barvy z palety: studené special-blue, vlažné secondary-1, horké primary-1, výhra special-green */
+  .wg{padding:32px 32px 40px;display:flex;flex-direction:column;gap:16px}
+  .wg-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
+  .wg-head h3{margin:0;font:bold 24px/1.2 Arial, sans-serif;color:#111111}
+  .wg-count{background:rgba(0,0,0,.1);color:#111111;border-radius:4px;padding:5px 8px;font:14px/14px Arial, sans-serif}
+  .wg-intro{margin:0;font:16px/21px Arial, sans-serif;color:#888888}
+  .wg-form{display:flex;gap:8px}
+  .wg-form input{flex:1;min-width:0;height:48px;border:1px solid #cccccc;border-radius:24px;padding:0 18px;font:16px Arial, sans-serif;color:#111111;outline:0}
+  .wg-form input:focus{border-color:#111111}
+  .wg-form input::placeholder{color:#aaaaaa}
+  .wg-go{width:auto;height:48px;padding:0 20px}
+  .wg-msg{margin:-4px 0 0;font:14px/20px Arial, sans-serif;color:#cc0000}
+  .wg-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+  .wg-lastlist{padding-bottom:10px;border-bottom:1px solid rgba(0,0,0,.06)}
+  .wg-row{display:grid;grid-template-columns:96px 1fr 40px 70px;align-items:center;gap:8px;font:14px/20px Arial, sans-serif;color:#111111}
+  .wg-row.last .wg-word{font-weight:bold}
+  .wg-word{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .wg-bar{height:10px;border-radius:5px;background:rgba(0,0,0,.06);overflow:hidden}
+  .wg-bar span{display:block;height:100%;border-radius:5px;transition:width .4s ease}
+  .wg-pct{text-align:right;color:#666666;font-variant-numeric:tabular-nums}
+  .wg-label{font-size:12px;font-weight:bold;white-space:nowrap}
+  .wg-giveup{align-self:center;font:14px/20px Arial, sans-serif;color:#666666;text-decoration:underline}
+  .wg-back{margin-top:4px}
+  .wg-done{display:flex;flex-direction:column;align-items:center;gap:16px;text-align:center}
+  .wg-done p{margin:0;font:16px/24px Arial, sans-serif;color:#111111}
+  .wg-done b{font-size:24px;letter-spacing:.06em;color:#00a201}
   /* stav po „Nechci dostávat hry“ (Figma 5425:72231): karta zůstává ve stejné výšce, obsah na středu */
   #gameCard.optout{display:flex;flex-direction:column}
   .optout-body{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:24px;padding:32px 32px 40px;text-align:center}
@@ -423,9 +449,70 @@
         </div>
       </div>`;
   }
+
+  /* ================= Hledej slovo (druhá hra, testovací slovo) =================
+     Tipy se hodnotí v procentech podle významové blízkosti k tajnému slovu.
+     Prototyp: jedno tajné slovo a ručně připravená tabulka blízkosti;
+     slova mimo tabulku dostanou nízké skóre (1–18 %). */
+  const WORDGAME = {
+    secret: 'sníh',
+    scores: { 'sníh':100, 'sněžení':96, 'vločka':94, 'závěj':93, 'vánice':90, 'chumelenice':91, 'metelice':89, 'fujavice':88, 'lavina':88, 'firn':85, 'jinovatka':84, 'zima':86, 'mráz':82, 'led':80, 'rampouch':78, 'námraza':77, 'náledí':76, 'iglú':75, 'ledovka':75, 'kroupy':74, 'koulování':74, 'tání':72, 'chlad':72, 'krupobití':70, 'obleva':70, 'sáně':70, 'lyže':68, 'sáňkování':66, 'odhrnování':66, 'lyžování':67, 'déšť':65, 'sjezdovka':64, 'vánoce':63, 'hory':62, 'leden':62, 'prosinec':61, 'boby':60, 'počasí':60, 'antarktida':60, 'arktida':60, 'únor':58, 'koule':58, 'mrak':58, 'polárník':58, 'kulich':57, 'bruslení':57, 'brusle':56, 'hora':55, 'krystal':55, 'vichřice':55, 'klouzačka':55, 'teplota':55, 'rukavice':55, 'mrholení':55, 'čepice':53, 'oblačnost':52, 'šála':52, 'vítr':52, 'mlha':50, 'voda':50, 'louže':50, 'sever':50, 'běloba':50, 'eskymák':50, 'pluh':50, 'bunda':48, 'posyp':48, 'lopata':47, 'kapka':45, 'bouřka':45, 'mrazák':45, 'tučňák':45, 'sob':45, 'silničář':44, 'zmrzlina':42, 'hokej':40, 'bláto':40, 'ježíšek':40, 'chata':38, 'sůl':38, 'chalupa':37, 'lednička':35, 'stromek':35, 'jaro':35, 'kopec':35, 'podzim':33, 'prach':32, 'krb':32, 'svařák':30, 'kamna':30, 'léto':30, 'medvěd':30, 'peří':30, 'písek':30, 'mouka':30, 'cukroví':28, 'pudr':28, 'teplo':25, 'dárek':25, 'moře':25, 'cukr':25, 'vrchol':25, 'slunce':22, 'les':22, 'strom':20, 'údolí':20, 'čaj':20, 'deka':20, 'polštář':18, 'barva':15, 'dům':12, 'pes':10, 'auto':10, 'pláž':10, 'kočka':8, 'škola':8, 'jídlo':6, 'postel':6, 'káva':6, 'práce':5, 'pivo':5, 'chleba':4, 'počítač':3, 'telefon':3 },
+    display: { 'vánoce':'Vánoce', 'antarktida':'Antarktida', 'arktida':'Arktida', 'ježíšek':'Ježíšek' },
+  };
+  const word = { guesses: [], last: null, msg: '', won: false, gaveUp: false };
+  const plain = t => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+  const WG_INDEX = Object.fromEntries(Object.keys(WORDGAME.scores).map(k => [plain(k), k]));
+  function scoreWord(input){
+    const key = WG_INDEX[plain(input)] || input;
+    if (key in WORDGAME.scores) return { word: WORDGAME.display[key] || key, pct: WORDGAME.scores[key] };
+    return { word: input, pct: 1 + (hash(plain(input)) % 18) };
+  }
+  const heat = p => p >= 100 ? { label: 'Uhodnuto!', color: '#00a201' }
+    : p >= 80 ? { label: 'Hoří', color: '#cc0000' }
+    : p >= 60 ? { label: 'Přihořívá', color: '#cc0000' }
+    : p >= 40 ? { label: 'Vlažně', color: '#ffae00' }
+    : p >= 20 ? { label: 'Zima', color: '#3162af' }
+    : { label: 'Ledově', color: '#3162af' };
+  function guessRow(g, isLast){
+    const h = heat(g.pct);
+    return `<li class="wg-row${isLast ? ' last' : ''}"><span class="wg-word">${esc(g.word)}</span>
+      <span class="wg-bar"><span style="width:${Math.max(g.pct, 3)}%;background:${h.color}"></span></span>
+      <span class="wg-pct">${g.pct} %</span><span class="wg-label" style="color:${h.color}">${h.label}</span></li>`;
+  }
+  function wordGameBody(){
+    const sorted = [...word.guesses].sort((a, b) => b.pct - a.pct);
+    const done = word.won || word.gaveUp;
+    return `<div class="wg">
+      <div class="wg-head"><h3>Hledej slovo</h3><span class="wg-count">Pokusů: ${word.guesses.length}</span></div>
+      ${done ? `<div class="wg-done"><p>${word.won ? `Uhodnuto na ${word.guesses.length}. pokus!` : 'Tajné slovo bylo'}<br><b>${esc(WORDGAME.secret.toUpperCase())}</b></p>
+          <button class="btn red" data-act="wg-again">Hrát znovu</button></div>`
+        : `<p class="wg-intro">Uhodni tajné slovo. Čím víc tvůj tip souvisí s hledaným slovem, tím vyšší procento.</p>
+      <form class="wg-form" autocomplete="off"><input id="wgInput" type="text" placeholder="Napiš podstatné jméno…" aria-label="Tvůj tip" maxlength="30">
+        <button class="btn red wg-go" type="submit">Tipnout</button></form>
+      ${word.msg ? `<p class="wg-msg">${esc(word.msg)}</p>` : ''}`}
+      ${word.last && !done ? `<ul class="wg-list wg-lastlist">${guessRow(word.last, true)}</ul>` : ''}
+      ${sorted.length ? `<ul class="wg-list">${sorted.map(g => guessRow(g, false)).join('')}</ul>` : ''}
+      ${!done && word.guesses.length >= 3 ? `<button class="wg-giveup" data-act="wg-giveup">Vzdát se a ukázat slovo</button>` : ''}
+      <button class="explore wg-back" data-act="reset-card">Zpět na Mini Sudoku</button>
+    </div>`;
+  }
+  function submitGuess(raw){
+    const t = raw.trim().toLowerCase();
+    if (!t) return;
+    if (/\s/.test(t)) { word.msg = 'Zadej jen jedno slovo.'; return; }
+    if (!/^[a-záčďéěíňóřšťúůýž]+$/i.test(t)) { word.msg = 'Použij jen písmena.'; return; }
+    const g = scoreWord(t);
+    if (word.guesses.some(x => plain(x.word.toLowerCase()) === plain(g.word.toLowerCase()))) { word.msg = `„${g.word}“ už jsi zkoušel/a.`; word.last = word.guesses.find(x => plain(x.word.toLowerCase()) === plain(g.word.toLowerCase())); return; }
+    word.msg = ''; word.guesses.push(g); word.last = g;
+    if (g.pct >= 100) word.won = true;
+  }
   /* Nápověda – bublina podle Figmy 5430:81331 */
   function helpTip(){
     if (!state.helpOpen) return '';
+    if (state.wordGame) return `<div class="tip" role="tooltip" id="helpTip"><span class="tip-arrow"></span><div class="tip-body">Uhodni tajné slovo dne. Piš <b>podstatná jména</b> v jednotném čísle a prvním pádě.
+Každý tip dostane <b>procenta</b> podle toho, jak moc významem souvisí s hledaným slovem – nejde o podobnost písmen.
+Čím je pruh teplejší, tím jsi blíž: Ledově, Zima, Vlažně, Přihořívá, Hoří.
+Nejbližší tipy jsou v seznamu nahoře, využij je jako vodítko.</div></div>`;
     return `<div class="tip" role="tooltip" id="helpTip"><span class="tip-arrow"></span><div class="tip-body">Cílem této logické hry je vyplnit herní pole čísly <b>1 až 6</b> tak, aby se žádné číslo neopakovalo:
 v žádném řádku,
 v žádném sloupci,
@@ -442,6 +529,7 @@ Cílem hry je správně vyplnit všechna pole v co nejkratším čase, s co nejm
     if (state.optedOut) return `<article class="vse optout" id="gameCard" style="height:${state.optoutHeight}px">${gameHeader(true)}${helpTip()}
       <div class="optout-body" role="status"><p>Rozumím, nebudete dostávat Seznam hry</p>
         <button class="btn-undo" data-act="undo-optout"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M6.75 16C6.54167 16 6.36458 15.9271 6.21875 15.7812C6.07292 15.6354 6 15.4583 6 15.25C6 15.0417 6.07292 14.8646 6.21875 14.7188C6.36458 14.5729 6.54167 14.5 6.75 14.5H12C12.6944 14.5 13.2847 14.2569 13.7708 13.7708C14.2569 13.2847 14.5 12.6944 14.5 12C14.5 11.3056 14.2569 10.7153 13.7708 10.2292C13.2847 9.74306 12.6944 9.5 12 9.5H6.875L8.27083 10.9167C8.42361 11.0694 8.5 11.2465 8.5 11.4479C8.5 11.6493 8.42361 11.8264 8.27083 11.9792C8.11806 12.1319 7.94444 12.2083 7.75 12.2083C7.55556 12.2083 7.38194 12.1319 7.22917 11.9792L4.52083 9.27083C4.45139 9.20139 4.39931 9.12153 4.36458 9.03125C4.32986 8.94097 4.3125 8.84722 4.3125 8.75C4.3125 8.65278 4.32986 8.55903 4.36458 8.46875C4.39931 8.37847 4.45139 8.29861 4.52083 8.22917L7.20833 5.54167C7.36111 5.38889 7.53819 5.3125 7.73958 5.3125C7.94097 5.3125 8.11806 5.38889 8.27083 5.54167C8.42361 5.69444 8.50347 5.86806 8.51042 6.0625C8.51736 6.25694 8.44444 6.43056 8.29167 6.58333L6.875 8H12C13.1111 8 14.0556 8.38889 14.8333 9.16667C15.6111 9.94444 16 10.8889 16 12C16 13.1111 15.6111 14.0556 14.8333 14.8333C14.0556 15.6111 13.1111 16 12 16H6.75Z" fill="#111111"/></svg>Vrátit zpět</button></div></article>`;
+    if (state.wordGame) return `<article class="vse" id="gameCard">${gameHeader(true)}${helpTip()}${wordGameBody()}</article>`;
     const cn = state.cardNotice ? `<div class="notice-wrap in-card" role="status"><div class="notice"><span>${esc(state.cardNotice)}</span></div></div>` : '';
     if (state.playing) return `<article class="vse" id="gameCard">${gameHeader(false, '#888888', true)}${cn}${restartTip()}<div class="play" id="play"></div></article>`;
     const played = store.get('played:' + todayKey(), null);
@@ -521,7 +609,7 @@ Cílem hry je správně vyplnit všechna pole v co nejkratším čase, s co nejm
     const act = b.dataset.act;
     if (act === 'try') { state.choosing = true; renderFeed(); return; }
     if (act === 'reset-card') {
-      stopGame(true); state.choosing = false; state.optedOut = false; state.variant = 'A';
+      stopGame(true); state.choosing = false; state.optedOut = false; state.wordGame = false; state.variant = 'A';
       document.querySelectorAll('#variantSeg button').forEach(x => x.setAttribute('aria-pressed', x.dataset.v === 'A'));
       renderFeed(); return;
     }
@@ -539,9 +627,20 @@ Cílem hry je správně vyplnit všechna pole v co nejkratším čase, s co nejm
     }
     if (act === 'undo-optout') { state.optedOut = false; renderFeed(); }
     if (act === 'undo') { state.hidden = false; state.hiddenNotice = null; renderFeed(); }
-    if (act === 'explore') notify('Rozcestník her je v přípravě');
+    if (act === 'explore') { stopGame(true); state.wordGame = true; state.choosing = false; renderFeed(); $('#gameCard')?.scrollIntoView({ block: 'start', behavior: 'smooth' }); setTimeout(() => $('#wgInput')?.focus({ preventScroll: true }), 350); return; }
+    if (act === 'wg-giveup') { word.gaveUp = true; renderFeed(); return; }
+    if (act === 'wg-again') { Object.assign(word, { guesses: [], last: null, msg: '', won: false, gaveUp: false }); renderFeed(); $('#wgInput')?.focus(); return; }
     if (act === 'leaderboard' && LEADERBOARD_URL.startsWith('#')) { e.preventDefault(); notify('Celkový žebříček zatím nemá adresu'); }
     if (act === 'help') { state.helpOpen = !state.helpOpen; renderFeed(); }
+  });
+
+  feedEl.addEventListener('submit', e => {
+    const f = e.target.closest('.wg-form'); if (!f) return;
+    e.preventDefault();
+    state.helpOpen = false;
+    submitGuess(f.querySelector('input').value);
+    renderFeed();
+    $('#wgInput')?.focus({ preventScroll: true });
   });
 
   $('#menufeed').addEventListener('click', e => {
@@ -555,7 +654,7 @@ Cílem hry je správně vyplnit všechna pole v co nejkratším čase, s co nejm
       const b = e.target.closest('button'); if (!b) return;
       state[key] = cast(b.dataset[attr]);
       seg.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b));
-      stopGame(true); state.hidden = false; state.hiddenNotice = null; state.optedOut = false; state.choosing = false; renderFeed();
+      stopGame(true); state.hidden = false; state.hiddenNotice = null; state.optedOut = false; state.wordGame = false; state.choosing = false; renderFeed();
       $('#gameCard')?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
     });
   }
