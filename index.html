@@ -148,13 +148,10 @@
   .done p{margin:0;font:bold 16px/21px Arial, sans-serif;color:var(--game-ink);text-align:center}
 
   /* ---------- oznámení na místě hry (místo toastu) ----------
-     obal background-3, box background-4, text neutral-2, tečka neutral-4, akce neutral-1 */
+     obal background-3, box background-4, text neutral-2, akce neutral-1 */
   .notice-wrap{background:rgba(0,0,0,.06);padding:16px;border-bottom:5px solid rgba(0,0,0,.06)}
   .notice-wrap.in-card{background:none;border:0;padding:0 16px 4px}
   .notice{min-height:44px;padding:12px 16px;border-radius:8px;background:rgba(0,0,0,.1);display:flex;align-items:center;gap:8px;font:14px/20px Arial, sans-serif;color:#666666}
-  .notice .ndot{color:#aaaaaa}
-  .notice .nlink{color:#666666;font:inherit}
-  .notice .nlink:hover{text-decoration:underline}
   .notice .nundo{margin-left:auto;display:inline-flex;align-items:center;gap:6px;color:#111111;font:inherit;white-space:nowrap}
   .notice .nundo:hover{text-decoration:underline}
   .notice-wrap.in-card .notice{animation:nfade .2s ease both}
@@ -461,7 +458,7 @@
   const IC_UNDO = '<svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M5.5 3.5 2.5 6.5l3 3" stroke="#111111" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M2.5 6.5h7a3.5 3.5 0 0 1 0 7H7" stroke="#111111" stroke-width="1.6" stroke-linecap="round"/></svg>';
   function noticeBlock(text){
     return `<section class="notice-wrap" id="hiddenNotice" role="status">
-      <div class="notice"><span>${esc(text)}</span><span class="ndot">•</span><a class="nlink" href="#" data-act="settings">Nastavení</a>
+      <div class="notice"><span>${esc(text)}</span>
         <button class="nundo" data-act="undo">${IC_UNDO} Vrátit zpět</button></div></section>`;
   }
   let noticeT;
@@ -495,7 +492,6 @@
     if (act === 'dismiss') hideCard('Hra skryta');
     if (act === 'optout') hideCard('Preference uloženy');
     if (act === 'undo') { state.hidden = false; state.hiddenNotice = null; renderFeed(); }
-    if (act === 'settings') e.preventDefault();
     if (act === 'explore') notify('Rozcestník her je v přípravě');
     if (act === 'leaderboard' && LEADERBOARD_URL.startsWith('#')) { e.preventDefault(); notify('Celkový žebříček zatím nemá adresu'); }
     if (act === 'help') notify('Doplňte čísla tak, aby se v řádku, sloupci ani bloku neopakovala');
