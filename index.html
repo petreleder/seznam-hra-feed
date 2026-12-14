@@ -134,6 +134,10 @@
   .cell.sel::after{content:"";position:absolute;inset:0;border:3px solid var(--red);pointer-events:none}
   .cell.win{animation:pop .45s ease both}
   @keyframes pop{50%{background:#fff5d9}}
+  /* restart: plánek trochu zmizí a zase se objeví */
+  .games.reload{animation:gridReload .6s ease}
+  @keyframes gridReload{0%{opacity:1}40%{opacity:.15;transform:scale(.98)}100%{opacity:1;transform:none}}
+  @media (prefers-reduced-motion:reduce){.games.reload{animation:none}}
   .bar-v,.bar-h{position:absolute;background:#111111;pointer-events:none;z-index:1}
   .cell.sel{z-index:2}
   .bar-v{top:0;bottom:0;width:4px}
@@ -524,7 +528,8 @@ Cílem hry je správně vyplnit všechna pole v co nejkratším čase, s co nejm
     if (act === 'play') startGame(state.diff);
     if (act === 'close-game') stopGame();
     if (act === 'restart') {
-      startGame(game.diff); state.restartTip = true; renderFeed();
+      game.anim = true; startGame(game.diff); state.restartTip = true; renderFeed();
+      setTimeout(() => { game.anim = false; }, 650);
       clearTimeout(restartT); restartT = setTimeout(() => { if (state.restartTip) { state.restartTip = false; renderFeed(); } }, 2500);
     }
     if (act === 'dismiss') hideCard('Hra skryta');
@@ -664,7 +669,7 @@ Cílem hry je správně vyplnit všechna pole v co nejkratším čase, s co nejm
           <h3>Mini Sudoku</h3>
           <div class="timer" id="timer">${fmtTime(game.secs)}</div>
         </div>
-        <div class="games" role="grid" aria-label="Sudoku ${n}×${n}" style="grid-template-columns:repeat(${n},1fr);grid-template-rows:repeat(${n},1fr)">${cells}${bars}</div>
+        <div class="games${game.anim ? ' reload' : ''}" role="grid" aria-label="Sudoku ${n}×${n}" style="grid-template-columns:repeat(${n},1fr);grid-template-rows:repeat(${n},1fr)">${cells}${bars}</div>
       </div>
       ${game.won
         ? `<div class="done"><p>Vyřešeno za ${fmtTime(game.secs)}.<br>Zítra vás čeká nové zadání.</p><a class="btn red" href="${LEADERBOARD_URL}" data-act="leaderboard">Zobrazit žebříček</a></div>`
