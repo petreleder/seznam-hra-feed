@@ -135,7 +135,7 @@
   .cell.win{animation:pop .45s ease both}
   @keyframes pop{50%{background:#fff5d9}}
   /* restart: plánek trochu zmizí a zase se objeví */
-  .games.reload{animation:gridReload .6s ease}
+  .games.reload{animation:gridReload 1s ease}
   @keyframes gridReload{0%{opacity:1}40%{opacity:.15;transform:scale(.98)}100%{opacity:1;transform:none}}
   @media (prefers-reduced-motion:reduce){.games.reload{animation:none}}
   .bar-v,.bar-h{position:absolute;background:#111111;pointer-events:none;z-index:1}
@@ -529,7 +529,7 @@ Cílem hry je správně vyplnit všechna pole v co nejkratším čase, s co nejm
     if (act === 'close-game') stopGame();
     if (act === 'restart') {
       game.anim = true; startGame(game.diff); state.restartTip = true; renderFeed();
-      setTimeout(() => { game.anim = false; }, 650);
+      setTimeout(() => { game.anim = false; }, 1050);
       clearTimeout(restartT); restartT = setTimeout(() => { if (state.restartTip) { state.restartTip = false; renderFeed(); } }, 2500);
     }
     if (act === 'dismiss') hideCard('Hra skryta');
