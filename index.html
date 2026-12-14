@@ -147,10 +147,18 @@
   button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid #7dbfff;outline-offset:2px}
   .done p{margin:0;font:bold 16px/21px Arial, sans-serif;color:var(--game-ink);text-align:center}
 
-  /* ---------- toast ---------- */
-  .toast{position:absolute;left:50%;bottom:20px;transform:translate(-50%,20px);background:#111111;color:#ffffff;padding:10px 14px;border-radius:12px;font:14px Arial;display:flex;gap:12px;align-items:center;opacity:0;pointer-events:none;transition:.2s;z-index:30;white-space:nowrap}
-  .toast.show{opacity:1;transform:translate(-50%,0);pointer-events:auto}
-  .toast button{color:#ffae00;font-weight:bold}
+  /* ---------- oznámení na místě hry (místo toastu) ----------
+     obal background-3, box background-4, text neutral-2, tečka neutral-4, akce neutral-1 */
+  .notice-wrap{background:rgba(0,0,0,.06);padding:16px;border-bottom:5px solid rgba(0,0,0,.06)}
+  .notice-wrap.in-card{background:none;border:0;padding:0 16px 4px}
+  .notice{min-height:44px;padding:12px 16px;border-radius:8px;background:rgba(0,0,0,.1);display:flex;align-items:center;gap:8px;font:14px/20px Arial, sans-serif;color:#666666}
+  .notice .ndot{color:#aaaaaa}
+  .notice .nlink{color:#666666;font:inherit}
+  .notice .nlink:hover{text-decoration:underline}
+  .notice .nundo{margin-left:auto;display:inline-flex;align-items:center;gap:6px;color:#111111;font:inherit;white-space:nowrap}
+  .notice .nundo:hover{text-decoration:underline}
+  .notice-wrap.in-card .notice{animation:nfade .2s ease both}
+  @keyframes nfade{from{opacity:0;transform:translateY(-4px)}}
 </style>
 </head>
 <body>
@@ -204,7 +212,6 @@
       </nav>
       <div id="feed"></div>
     </div>
-    <div class="toast" id="toast"><span id="toastText"></span><button id="toastUndo">Zpět</button></div>
   </div>
 </div>
 
@@ -402,13 +409,14 @@
       </div>`;
   }
   function gameCard(){
-    if (state.playing) return `<article class="vse" id="gameCard">${gameHeader(false, '#111111', true)}<div class="play" id="play"></div></article>`;
+    const cn = state.cardNotice ? `<div class="notice-wrap in-card" role="status"><div class="notice"><span>${esc(state.cardNotice)}</span></div></div>` : '';
+    if (state.playing) return `<article class="vse" id="gameCard">${gameHeader(false, '#111111', true)}${cn}<div class="play" id="play"></div></article>`;
     const played = store.get('played:' + todayKey(), null);
     const diffBtns = Object.entries(DIFFS).map(([k, d]) => `<button data-diff="${k}" aria-pressed="${state.diff === k}">${d.label}</button>`).join('');
     const hero = `<div class="hero"><h3>Mini Sudoku<br>na dnešní den</h3>${illu()}</div>`;
     const playedNote = played ? `<div class="played">Dnešní hru máš za sebou za ${fmtTime(played.secs)}</div>` : '';
     if (state.variant === 'A' && !state.choosing) return `
-    <article class="vse" id="gameCard">${gameHeader(false)}
+    <article class="vse" id="gameCard">${gameHeader(false)}${cn}
       <div class="game-body">
         ${hero}
         <div class="actions">
@@ -420,7 +428,7 @@
       </div>
     </article>`;
     return `
-    <article class="vse" id="gameCard">${gameHeader(true)}
+    <article class="vse" id="gameCard">${gameHeader(true)}${cn}
       <div class="game-body">
         <div class="intro">
           ${hero}
@@ -439,7 +447,8 @@
     const items = state.source === 'loading' ? Array(3).fill(null) : state.articles;
     const parts = items.map(a => a ? articleCard(a) : skeleton());
     // nad kartou Football Club, pod ní Apetit – drží se kolem karty v jakékoli pozici
-    parts.splice(Math.min(state.pos, parts.length), 0, articleCard(PIN_FC), ...(state.hidden ? [] : [gameCard()]), articleCard(PIN_APETIT));
+    const slot = state.hidden ? (state.hiddenNotice ? [noticeBlock(state.hiddenNotice)] : []) : [gameCard()];
+    parts.splice(Math.min(state.pos, parts.length), 0, articleCard(PIN_FC), ...slot, articleCard(PIN_APETIT));
     feedEl.innerHTML = parts.join('');
     feedEl.querySelectorAll('img[data-ph]').forEach(img => img.addEventListener('error', () => {
       img.outerHTML = `<div class="ph" style="background:${img.dataset.grad}">${esc(img.dataset.ph)}</div>`;
@@ -448,14 +457,22 @@
   }
 
   /* ================= Interakce ve feedu ================= */
-  let undoFn = null, toastT;
-  function toast(text, undo){
-    $('#toastText').textContent = text; undoFn = undo || null;
-    $('#toastUndo').style.display = undo ? '' : 'none';
-    $('#toast').classList.add('show');
-    clearTimeout(toastT); toastT = setTimeout(() => $('#toast').classList.remove('show'), 3500);
+  /* Oznámení se zobrazují na místě hry: v kartě nahoře, nebo místo skryté karty. */
+  const IC_UNDO = '<svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M5.5 3.5 2.5 6.5l3 3" stroke="#111111" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M2.5 6.5h7a3.5 3.5 0 0 1 0 7H7" stroke="#111111" stroke-width="1.6" stroke-linecap="round"/></svg>';
+  function noticeBlock(text){
+    return `<section class="notice-wrap" id="hiddenNotice" role="status">
+      <div class="notice"><span>${esc(text)}</span><span class="ndot">•</span><a class="nlink" href="#" data-act="settings">Nastavení</a>
+        <button class="nundo" data-act="undo">${IC_UNDO} Vrátit zpět</button></div></section>`;
   }
-  $('#toastUndo').onclick = () => { if (undoFn) undoFn(); $('#toast').classList.remove('show'); };
+  let noticeT;
+  function notify(text){
+    state.cardNotice = text; renderFeed();
+    clearTimeout(noticeT); noticeT = setTimeout(() => { state.cardNotice = null; renderFeed(); }, 4000);
+  }
+  function hideCard(text){
+    stopGame(true); clearTimeout(noticeT); state.cardNotice = null;
+    state.hidden = true; state.hiddenNotice = text; renderFeed();
+  }
 
   feedEl.addEventListener('click', e => {
     const d = e.target.closest('[data-diff]');
@@ -474,12 +491,14 @@
     }
     if (act === 'play') startGame(state.diff);
     if (act === 'close-game') stopGame();
-    if (act === 'restart') { startGame(game.diff); toast('Hra začíná znovu'); }
-    if (act === 'dismiss') { stopGame(true); state.hidden = true; renderFeed(); toast('Karta skryta', () => { state.hidden = false; renderFeed(); }); }
-    if (act === 'optout') { state.hidden = true; renderFeed(); toast('Hry už ve feedu neuvidíte', () => { state.hidden = false; renderFeed(); }); }
-    if (act === 'explore') toast('Rozcestník her je v přípravě');
-    if (act === 'leaderboard' && LEADERBOARD_URL.startsWith('#')) { e.preventDefault(); toast('Celkový žebříček zatím nemá adresu'); }
-    if (act === 'help') toast('Doplňte čísla tak, aby se v řádku, sloupci ani bloku neopakovala');
+    if (act === 'restart') { startGame(game.diff); notify('Hra začíná znovu'); }
+    if (act === 'dismiss') hideCard('Hra skryta');
+    if (act === 'optout') hideCard('Preference uloženy');
+    if (act === 'undo') { state.hidden = false; state.hiddenNotice = null; renderFeed(); }
+    if (act === 'settings') e.preventDefault();
+    if (act === 'explore') notify('Rozcestník her je v přípravě');
+    if (act === 'leaderboard' && LEADERBOARD_URL.startsWith('#')) { e.preventDefault(); notify('Celkový žebříček zatím nemá adresu'); }
+    if (act === 'help') notify('Doplňte čísla tak, aby se v řádku, sloupci ani bloku neopakovala');
   });
 
   $('#menufeed').addEventListener('click', e => {
@@ -493,13 +512,13 @@
       const b = e.target.closest('button'); if (!b) return;
       state[key] = cast(b.dataset[attr]);
       seg.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b));
-      stopGame(true); state.hidden = false; state.choosing = false; renderFeed();
+      stopGame(true); state.hidden = false; state.hiddenNotice = null; state.choosing = false; renderFeed();
       $('#gameCard')?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
     });
   }
   bindSeg('#variantSeg', 'v', 'variant');
   bindSeg('#posSeg', 'p', 'pos', Number);
-  if ($('#resetCard')) $('#resetCard').onclick = () => { state.hidden = false; renderFeed(); };
+  if ($('#resetCard')) $('#resetCard').onclick = () => { state.hidden = false; state.hiddenNotice = null; renderFeed(); };
   if ($('#reload')) $('#reload').onclick = loadArticles;
 
   /* ================= Sudoku engine ================= */
