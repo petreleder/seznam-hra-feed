@@ -148,10 +148,10 @@
   .done p{margin:0;font:bold 16px/21px Arial, sans-serif;color:var(--game-ink);text-align:center}
 
   /* ---------- oznámení na místě hry (místo toastu) ----------
-     obal background-3, box background-4, text neutral-2, akce neutral-1 */
-  .notice-wrap{background:rgba(0,0,0,.06);padding:16px;border-bottom:5px solid rgba(0,0,0,.06)}
-  .notice-wrap.in-card{background:none;border:0;padding:0 16px 4px}
-  .notice{min-height:44px;padding:12px 16px;border-radius:8px;background:rgba(0,0,0,.1);display:flex;align-items:center;gap:8px;font:14px/20px Arial, sans-serif;color:#666666}
+     pozadí stejné jako separátory (separator-one-column = černá 6 %), bez zaobleného boxu;
+     text neutral-2, akce neutral-1 */
+  .notice-wrap{background:rgba(0,0,0,.06)}
+  .notice{min-height:52px;padding:16px;display:flex;align-items:center;gap:8px;font:14px/20px Arial, sans-serif;color:#666666}
   .notice .nundo{margin-left:auto;display:inline-flex;align-items:center;gap:6px;color:#111111;font:inherit;white-space:nowrap}
   .notice .nundo:hover{text-decoration:underline}
   .notice-wrap.in-card .notice{animation:nfade .2s ease both}
