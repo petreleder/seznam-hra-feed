@@ -492,7 +492,7 @@
     if (act === 'close-game') stopGame();
     if (act === 'restart') { startGame(game.diff); notify('Hra začíná znovu'); }
     if (act === 'dismiss') hideCard('Hra skryta');
-    if (act === 'optout') hideCard('Preference uloženy');
+    if (act === 'optout') hideCard('Rozumím, nebudete dostávat hry');
     if (act === 'undo') { state.hidden = false; state.hiddenNotice = null; renderFeed(); }
     if (act === 'explore') notify('Rozcestník her je v přípravě');
     if (act === 'leaderboard' && LEADERBOARD_URL.startsWith('#')) { e.preventDefault(); notify('Celkový žebříček zatím nemá adresu'); }
