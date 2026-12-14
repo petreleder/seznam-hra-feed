@@ -459,7 +459,7 @@
     scores: { 'sníh':100, 'sněžení':96, 'vločka':94, 'závěj':93, 'vánice':90, 'chumelenice':91, 'metelice':89, 'fujavice':88, 'lavina':88, 'firn':85, 'jinovatka':84, 'zima':86, 'mráz':82, 'led':80, 'rampouch':78, 'námraza':77, 'náledí':76, 'iglú':75, 'ledovka':75, 'kroupy':74, 'koulování':74, 'tání':72, 'chlad':72, 'krupobití':70, 'obleva':70, 'sáně':70, 'lyže':68, 'sáňkování':66, 'odhrnování':66, 'lyžování':67, 'déšť':65, 'sjezdovka':64, 'vánoce':63, 'hory':62, 'leden':62, 'prosinec':61, 'boby':60, 'počasí':60, 'antarktida':60, 'arktida':60, 'únor':58, 'koule':58, 'mrak':58, 'polárník':58, 'kulich':57, 'bruslení':57, 'brusle':56, 'hora':55, 'krystal':55, 'vichřice':55, 'klouzačka':55, 'teplota':55, 'rukavice':55, 'mrholení':55, 'čepice':53, 'oblačnost':52, 'šála':52, 'vítr':52, 'mlha':50, 'voda':50, 'louže':50, 'sever':50, 'běloba':50, 'eskymák':50, 'pluh':50, 'bunda':48, 'posyp':48, 'lopata':47, 'kapka':45, 'bouřka':45, 'mrazák':45, 'tučňák':45, 'sob':45, 'silničář':44, 'zmrzlina':42, 'hokej':40, 'bláto':40, 'ježíšek':40, 'chata':38, 'sůl':38, 'chalupa':37, 'lednička':35, 'stromek':35, 'jaro':35, 'kopec':35, 'podzim':33, 'prach':32, 'krb':32, 'svařák':30, 'kamna':30, 'léto':30, 'medvěd':30, 'peří':30, 'písek':30, 'mouka':30, 'cukroví':28, 'pudr':28, 'teplo':25, 'dárek':25, 'moře':25, 'cukr':25, 'vrchol':25, 'slunce':22, 'les':22, 'strom':20, 'údolí':20, 'čaj':20, 'deka':20, 'polštář':18, 'barva':15, 'dům':12, 'pes':10, 'auto':10, 'pláž':10, 'kočka':8, 'škola':8, 'jídlo':6, 'postel':6, 'káva':6, 'práce':5, 'pivo':5, 'chleba':4, 'počítač':3, 'telefon':3 },
     display: { 'vánoce':'Vánoce', 'antarktida':'Antarktida', 'arktida':'Arktida', 'ježíšek':'Ježíšek' },
   };
-  const word = { guesses: [], last: null, msg: '', won: false, gaveUp: false };
+  const word = { started: false, guesses: [], last: null, msg: '', won: false, gaveUp: false };
   const plain = t => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '');
   const WG_INDEX = Object.fromEntries(Object.keys(WORDGAME.scores).map(k => [plain(k), k]));
   function scoreWord(input){
@@ -482,12 +482,18 @@
   function wordGameBody(){
     const sorted = [...word.guesses].sort((a, b) => b.pct - a.pct);
     const done = word.won || word.gaveUp;
+    // úvod: jen popis a tlačítko Začít hru
+    if (!word.started) return `<div class="wg">
+      <div class="wg-head"><h3>Hledej slovo</h3></div>
+      <p class="wg-intro">Uhodni tajné slovo. Čím víc tvůj tip souvisí s hledaným slovem, tím vyšší procento.</p>
+      <button class="btn red" data-act="wg-start">Začít hru</button>
+      <button class="explore wg-back" data-act="reset-card">Zpět na Mini Sudoku</button>
+    </div>`;
     return `<div class="wg">
       <div class="wg-head"><h3>Hledej slovo</h3><span class="wg-count">Pokusů: ${word.guesses.length}</span></div>
       ${done ? `<div class="wg-done"><p>${word.won ? `Uhodnuto na ${word.guesses.length}. pokus!` : 'Tajné slovo bylo'}<br><b>${esc(WORDGAME.secret.toUpperCase())}</b></p>
           <button class="btn red" data-act="wg-again">Hrát znovu</button></div>`
-        : `<p class="wg-intro">Uhodni tajné slovo. Čím víc tvůj tip souvisí s hledaným slovem, tím vyšší procento.</p>
-      <div class="wg-form"><input id="wgInput" type="text" placeholder="Napiš podstatné jméno…" aria-label="Tvůj tip" maxlength="30" autocomplete="off" enterkeyhint="send">
+        : `<div class="wg-form"><input id="wgInput" type="text" placeholder="Napiš podstatné jméno…" aria-label="Tvůj tip" maxlength="30" autocomplete="off" enterkeyhint="send">
         <button class="btn red wg-go" type="button" data-act="wg-submit">Tipnout</button></div>
       ${word.msg ? `<p class="wg-msg">${esc(word.msg)}</p>` : ''}`}
       ${word.last && !done ? `<ul class="wg-list wg-lastlist">${guessRow(word.last, true)}</ul>` : ''}
@@ -627,8 +633,9 @@ Cílem hry je správně vyplnit všechna pole v co nejkratším čase, s co nejm
     }
     if (act === 'undo-optout') { state.optedOut = false; renderFeed(); }
     if (act === 'undo') { state.hidden = false; state.hiddenNotice = null; renderFeed(); }
-    if (act === 'explore') { stopGame(true); state.wordGame = true; state.choosing = false; renderFeed(); $('#gameCard')?.scrollIntoView({ block: 'start', behavior: 'smooth' }); setTimeout(() => $('#wgInput')?.focus({ preventScroll: true }), 350); return; }
+    if (act === 'explore') { stopGame(true); state.wordGame = true; state.choosing = false; renderFeed(); $('#gameCard')?.scrollIntoView({ block: 'start', behavior: 'smooth' }); return; }
     if (act === 'wg-submit') { sendGuess(); return; }
+    if (act === 'wg-start') { word.started = true; renderFeed(); $('#wgInput')?.focus({ preventScroll: true }); return; }
     if (act === 'wg-giveup') { word.gaveUp = true; renderFeed(); return; }
     if (act === 'wg-again') { Object.assign(word, { guesses: [], last: null, msg: '', won: false, gaveUp: false }); renderFeed(); $('#wgInput')?.focus(); return; }
     if (act === 'leaderboard' && LEADERBOARD_URL.startsWith('#')) { e.preventDefault(); notify('Celkový žebříček zatím nemá adresu'); }
