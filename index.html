@@ -155,6 +155,12 @@
   .notice .nundo{margin-left:auto;display:inline-flex;align-items:center;gap:6px;color:#111111;font:inherit;white-space:nowrap}
   .notice .nundo:hover{text-decoration:underline}
   .notice-wrap.in-card .notice{animation:nfade .2s ease both}
+  /* stav po „Nechci dostávat hry“ (Figma 5425:72231): karta zůstává ve stejné výšce, obsah na středu */
+  #gameCard.optout{display:flex;flex-direction:column}
+  .optout-body{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:24px;padding:32px 32px 40px;text-align:center}
+  .optout-body p{margin:0;font:bold 20px/28px Arial, sans-serif;color:#111111}
+  .btn-undo{height:40px;padding:10px 14px 10px 10px;border-radius:32px;background:rgba(0,0,0,.06);display:inline-flex;align-items:center;gap:8px;font:14px/20px Arial, sans-serif;color:#111111}
+  .btn-undo:hover{background:rgba(0,0,0,.1)}
   /* skrytá karta: nahoře na pás navazuje 5px separátor předchozího článku → horní odsazení o 5 px menší, ať je text opticky na středu */
   #hiddenNotice .notice{min-height:0;padding:14px 16px 19px}
   @keyframes nfade{from{opacity:0;transform:translateY(-4px)}}
@@ -408,6 +414,9 @@
       </div>`;
   }
   function gameCard(){
+    if (state.optedOut) return `<article class="vse optout" id="gameCard" style="height:${state.optoutHeight}px">${gameHeader(true)}
+      <div class="optout-body" role="status"><p>Rozumím, nebudete dostávat Seznam hry</p>
+        <button class="btn-undo" data-act="undo-optout"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M6.75 16C6.54167 16 6.36458 15.9271 6.21875 15.7812C6.07292 15.6354 6 15.4583 6 15.25C6 15.0417 6.07292 14.8646 6.21875 14.7188C6.36458 14.5729 6.54167 14.5 6.75 14.5H12C12.6944 14.5 13.2847 14.2569 13.7708 13.7708C14.2569 13.2847 14.5 12.6944 14.5 12C14.5 11.3056 14.2569 10.7153 13.7708 10.2292C13.2847 9.74306 12.6944 9.5 12 9.5H6.875L8.27083 10.9167C8.42361 11.0694 8.5 11.2465 8.5 11.4479C8.5 11.6493 8.42361 11.8264 8.27083 11.9792C8.11806 12.1319 7.94444 12.2083 7.75 12.2083C7.55556 12.2083 7.38194 12.1319 7.22917 11.9792L4.52083 9.27083C4.45139 9.20139 4.39931 9.12153 4.36458 9.03125C4.32986 8.94097 4.3125 8.84722 4.3125 8.75C4.3125 8.65278 4.32986 8.55903 4.36458 8.46875C4.39931 8.37847 4.45139 8.29861 4.52083 8.22917L7.20833 5.54167C7.36111 5.38889 7.53819 5.3125 7.73958 5.3125C7.94097 5.3125 8.11806 5.38889 8.27083 5.54167C8.42361 5.69444 8.50347 5.86806 8.51042 6.0625C8.51736 6.25694 8.44444 6.43056 8.29167 6.58333L6.875 8H12C13.1111 8 14.0556 8.38889 14.8333 9.16667C15.6111 9.94444 16 10.8889 16 12C16 13.1111 15.6111 14.0556 14.8333 14.8333C14.0556 15.6111 13.1111 16 12 16H6.75Z" fill="#111111"/></svg>Vrátit zpět</button></div></article>`;
     const cn = state.cardNotice ? `<div class="notice-wrap in-card" role="status"><div class="notice"><span>${esc(state.cardNotice)}</span></div></div>` : '';
     if (state.playing) return `<article class="vse" id="gameCard">${gameHeader(false, '#111111', true)}${cn}<div class="play" id="play"></div></article>`;
     const played = store.get('played:' + todayKey(), null);
@@ -484,7 +493,7 @@
     const act = b.dataset.act;
     if (act === 'try') { state.choosing = true; renderFeed(); return; }
     if (act === 'reset-card') {
-      stopGame(true); state.choosing = false; state.variant = 'A';
+      stopGame(true); state.choosing = false; state.optedOut = false; state.variant = 'A';
       document.querySelectorAll('#variantSeg button').forEach(x => x.setAttribute('aria-pressed', x.dataset.v === 'A'));
       renderFeed(); return;
     }
@@ -492,7 +501,11 @@
     if (act === 'close-game') stopGame();
     if (act === 'restart') { startGame(game.diff); notify('Hra začíná znovu'); }
     if (act === 'dismiss') hideCard('Hra skryta');
-    if (act === 'optout') hideCard('Rozumím, nebudete dostávat hry');
+    if (act === 'optout') {
+      state.optoutHeight = $('#gameCard').offsetHeight;   // velikost karty zůstane stejná
+      clearTimeout(noticeT); state.cardNotice = null; state.optedOut = true; renderFeed();
+    }
+    if (act === 'undo-optout') { state.optedOut = false; renderFeed(); }
     if (act === 'undo') { state.hidden = false; state.hiddenNotice = null; renderFeed(); }
     if (act === 'explore') notify('Rozcestník her je v přípravě');
     if (act === 'leaderboard' && LEADERBOARD_URL.startsWith('#')) { e.preventDefault(); notify('Celkový žebříček zatím nemá adresu'); }
@@ -510,13 +523,13 @@
       const b = e.target.closest('button'); if (!b) return;
       state[key] = cast(b.dataset[attr]);
       seg.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b));
-      stopGame(true); state.hidden = false; state.hiddenNotice = null; state.choosing = false; renderFeed();
+      stopGame(true); state.hidden = false; state.hiddenNotice = null; state.optedOut = false; state.choosing = false; renderFeed();
       $('#gameCard')?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
     });
   }
   bindSeg('#variantSeg', 'v', 'variant');
   bindSeg('#posSeg', 'p', 'pos', Number);
-  if ($('#resetCard')) $('#resetCard').onclick = () => { state.hidden = false; state.hiddenNotice = null; renderFeed(); };
+  if ($('#resetCard')) $('#resetCard').onclick = () => { state.hidden = false; state.hiddenNotice = null; state.optedOut = false; renderFeed(); };
   if ($('#reload')) $('#reload').onclick = loadArticles;
 
   /* ================= Sudoku engine ================= */
