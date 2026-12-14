@@ -155,6 +155,12 @@
   .notice .nundo{margin-left:auto;display:inline-flex;align-items:center;gap:6px;color:#111111;font:inherit;white-space:nowrap}
   .notice .nundo:hover{text-decoration:underline}
   .notice-wrap.in-card .notice{animation:nfade .2s ease both}
+  /* nápověda: bublina černá 72 % + rozmazání, radius 16, šipka k otazníku, text 14/18 bílý (Figma 5430:81331) */
+  #gameCard{position:relative}
+  .tip{position:absolute;top:29px;left:16px;right:16px;z-index:4;pointer-events:none}
+  .tip-arrow{position:absolute;top:0;right:30px;width:18px;height:9px;background:rgba(0,0,0,.72);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);clip-path:polygon(0 100%,50% 0,100% 100%)}
+  .tip-body{margin-top:9px;padding:20px 32px;border-radius:16px;background:rgba(0,0,0,.72);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);color:#ffffff;font:14px/18px Arial, sans-serif;white-space:pre-line}
+  .tip-body b{font-weight:bold}
   /* stav po „Nechci dostávat hry“ (Figma 5425:72231): karta zůstává ve stejné výšce, obsah na středu */
   #gameCard.optout{display:flex;flex-direction:column}
   .optout-body{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:24px;padding:32px 32px 40px;text-align:center}
@@ -243,7 +249,7 @@
   const IC = {
     hra: '<svg width="16" height="16" viewBox="0 0 16 16" fill="none"><rect x="2" y="6" width="12" height="4" stroke-width="2" stroke-linejoin="round" stroke="#CC0000"/><rect x="6" y="6" width="4" height="4" stroke-width="2" stroke-linejoin="round" stroke="#CC0000"/><rect x="6" y="10" width="4" height="4" stroke-width="2" stroke-linejoin="round" stroke="#CC0000"/><rect x="10" y="2" width="4" height="4" stroke-width="2" stroke-linejoin="round" stroke="#CC0000"/></svg>',
     close: c => `<svg width="24" height="24" viewBox="0 0 24 24" fill="none"><path d="M13.414 12L17.707 7.707C17.901 7.513 17.999 7.254 18 7C18.001 6.742 17.904 6.49 17.707 6.293C17.512 6.098 17.257 6 17 6C16.744 6 16.488 6.098 16.293 6.293L12 10.586L7.707 6.293C7.512 6.098 7.256 6 7 6C6.744 6 6.489 6.098 6.293 6.293C6.098 6.488 6 6.744 6 7C6 7.256 6.098 7.512 6.293 7.707L10.586 12L6.293 16.293C6.098 16.488 6 16.744 6 17C6 17.256 6.098 17.512 6.293 17.707C6.488 17.902 6.744 18 7 18C7.256 18 7.513 17.902 7.707 17.707L12 13.414L16.293 17.707C16.488 17.902 16.744 18 17 18C17.256 18 17.513 17.902 17.707 17.707C17.901 17.513 18 17.254 18 17C18 16.746 17.904 16.49 17.707 16.293L13.414 12Z" fill-rule="evenodd" clip-rule="evenodd" fill="${c}"/></svg>`,
-    help: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none"><g transform="translate(2 2)"><path fill="#111111" d="M9.95 16c.35 0 .646-.121.888-.363.241-.241.362-.537.362-.887s-.12-.646-.362-.888A1.207 1.207 0 0 0 9.95 13.5c-.35 0-.646.12-.887.362a1.207 1.207 0 0 0-.363.888c0 .35.12.646.363.887.241.242.537.363.887.363ZM10 20a9.738 9.738 0 0 1-3.9-.788 10.099 10.099 0 0 1-3.175-2.137A10.098 10.098 0 0 1 .788 13.9 9.738 9.738 0 0 1 0 10c0-1.383.263-2.683.788-3.9a10.099 10.099 0 0 1 2.137-3.175A10.099 10.099 0 0 1 6.1.788 9.738 9.738 0 0 1 10 0c1.383 0 2.683.263 3.9.788a10.099 10.099 0 0 1 3.175 2.137A10.099 10.099 0 0 1 19.212 6.1 9.738 9.738 0 0 1 20 10a9.738 9.738 0 0 1-.788 3.9 10.098 10.098 0 0 1-2.137 3.175 10.099 10.099 0 0 1-3.175 2.137A9.738 9.738 0 0 1 10 20Zm0-2c2.233 0 4.125-.775 5.675-2.325C17.225 14.125 18 12.233 18 10c0-2.233-.775-4.125-2.325-5.675C14.125 2.775 12.233 2 10 2c-2.233 0-4.125.775-5.675 2.325C2.775 5.875 2 7.767 2 10c0 2.233.775 4.125 2.325 5.675C5.875 17.225 7.767 18 10 18Zm.1-12.3c.417 0 .78.133 1.087.4.309.267.463.6.463 1 0 .367-.112.692-.338.975a5.6 5.6 0 0 1-.762.8c-.383.333-.72.7-1.013 1.1-.291.4-.437.85-.437 1.35 0 .233.088.43.263.588.175.158.379.237.612.237.25 0 .463-.083.638-.25.175-.167.287-.375.337-.625.067-.35.217-.662.45-.937.233-.275.483-.538.75-.788.383-.367.712-.767.987-1.2.275-.433.413-.917.413-1.45 0-.85-.346-1.546-1.038-2.088C11.821 4.271 11.017 4 10.1 4c-.633 0-1.238.133-1.812.4-.575.267-1.013.675-1.313 1.225a.948.948 0 0 0-.112.637.842.842 0 0 0 .337.513c.233.133.475.175.725.125s.458-.192.625-.425c.183-.25.413-.442.688-.575.275-.133.562-.2.862-.2Z"/></g></svg>',
+    help: c => `<svg width="20" height="20" viewBox="0 0 20 20" fill="none"><path transform="translate(2 2)" d="M8.70833 12.7083C8.90278 12.5139 9 12.2778 9 12C9 11.7222 8.90278 11.4861 8.70833 11.2917C8.51389 11.0972 8.27778 11 8 11C7.72222 11 7.48611 11.0972 7.29167 11.2917C7.09722 11.4861 7 11.7222 7 12C7 12.2778 7.09722 12.5139 7.29167 12.7083C7.48611 12.9028 7.72222 13 8 13C8.27778 13 8.51389 12.9028 8.70833 12.7083ZM8 16C6.90278 16 5.86806 15.7917 4.89583 15.375C3.92361 14.9583 3.07292 14.3854 2.34375 13.6562C1.61458 12.9271 1.04167 12.0764 0.625 11.1042C0.208333 10.1319 0 9.09722 0 8C0 6.88889 0.208333 5.85069 0.625 4.88542C1.04167 3.92014 1.61458 3.07292 2.34375 2.34375C3.07292 1.61458 3.92361 1.04167 4.89583 0.625C5.86806 0.208333 6.90278 0 8 0C9.11111 0 10.1493 0.208333 11.1146 0.625C12.0799 1.04167 12.9271 1.61458 13.6562 2.34375C14.3854 3.07292 14.9583 3.92014 15.375 4.88542C15.7917 5.85069 16 6.88889 16 8C16 9.09722 15.7917 10.1319 15.375 11.1042C14.9583 12.0764 14.3854 12.9271 13.6562 13.6562C12.9271 14.3854 12.0799 14.9583 11.1146 15.375C10.1493 15.7917 9.11111 16 8 16ZM8 14.5C9.80556 14.5 11.3403 13.8681 12.6042 12.6042C13.8681 11.3403 14.5 9.80556 14.5 8C14.5 6.19444 13.8681 4.65972 12.6042 3.39583C11.3403 2.13194 9.80556 1.5 8 1.5C6.19444 1.5 4.65972 2.13194 3.39583 3.39583C2.13194 4.65972 1.5 6.19444 1.5 8C1.5 9.80556 2.13194 11.3403 3.39583 12.6042C4.65972 13.8681 6.19444 14.5 8 14.5ZM8.0625 4.41667C8.42361 4.41667 8.73264 4.52778 8.98958 4.75C9.24653 4.97222 9.375 5.25694 9.375 5.60417C9.375 5.90972 9.28472 6.18056 9.10417 6.41667C8.92361 6.65278 8.71528 6.86806 8.47917 7.0625C8.15972 7.34028 7.875 7.65278 7.625 8C7.375 8.34722 7.25694 8.73611 7.27083 9.16667C7.27083 9.36111 7.34028 9.51736 7.47917 9.63542C7.61806 9.75347 7.78472 9.8125 7.97917 9.8125C8.17361 9.8125 8.34028 9.75347 8.47917 9.63542C8.61806 9.51736 8.70833 9.36111 8.75 9.16667C8.81944 8.86111 8.95139 8.59028 9.14583 8.35417C9.34028 8.11806 9.54861 7.89583 9.77083 7.6875C10.0903 7.38194 10.3507 7.04167 10.5521 6.66667C10.7535 6.29167 10.8542 5.88889 10.8542 5.45833C10.8542 4.75 10.5799 4.16319 10.0312 3.69792C9.48264 3.23264 8.83333 3 8.08333 3C7.55556 3 7.05903 3.11458 6.59375 3.34375C6.12847 3.57292 5.75694 3.90972 5.47917 4.35417C5.36806 4.52083 5.33681 4.70139 5.38542 4.89583C5.43403 5.09028 5.54861 5.22917 5.72917 5.3125C5.92361 5.40972 6.11806 5.43056 6.3125 5.375C6.50694 5.31944 6.66667 5.21528 6.79167 5.0625C6.94444 4.86806 7.13194 4.71181 7.35417 4.59375C7.57639 4.47569 7.8125 4.41667 8.0625 4.41667Z" fill="${c}"/></svg>`,
     refresh: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none"><path transform="translate(4 4)" d="M8 16C5.76667 16 3.875 15.225 2.325 13.675C0.775 12.125 0 10.2333 0 8C0 5.76667 0.775 3.875 2.325 2.325C3.875 0.775 5.76667 0 8 0C9.15 0 10.25 0.2375 11.3 0.7125C12.35 1.1875 13.25 1.86667 14 2.75V1C14 0.716667 14.0958 0.479167 14.2875 0.2875C14.4792 0.0958333 14.7167 0 15 0C15.2833 0 15.5208 0.0958333 15.7125 0.2875C15.9042 0.479167 16 0.716667 16 1V6C16 6.28333 15.9042 6.52083 15.7125 6.7125C15.5208 6.90417 15.2833 7 15 7H10C9.71667 7 9.47917 6.90417 9.2875 6.7125C9.09583 6.52083 9 6.28333 9 6C9 5.71667 9.09583 5.47917 9.2875 5.2875C9.47917 5.09583 9.71667 5 10 5H13.2C12.6667 4.06667 11.9375 3.33333 11.0125 2.8C10.0875 2.26667 9.08333 2 8 2C6.33333 2 4.91667 2.58333 3.75 3.75C2.58333 4.91667 2 6.33333 2 8C2 9.66667 2.58333 11.0833 3.75 12.25C4.91667 13.4167 6.33333 14 8 14C9.13333 14 10.1708 13.7125 11.1125 13.1375C12.0542 12.5625 12.7833 11.7917 13.3 10.825C13.4333 10.5917 13.6208 10.4292 13.8625 10.3375C14.1042 10.2458 14.35 10.2417 14.6 10.325C14.8667 10.4083 15.0583 10.5833 15.175 10.85C15.2917 11.1167 15.2833 11.3667 15.15 11.6C14.4667 12.9333 13.4917 14 12.225 14.8C10.9583 15.6 9.55 16 8 16Z" fill="#111111"/></svg>',
     overflow: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none"><path d="M20 12C20 10.896 19.104 10 18 10C16.896 10 16 10.896 16 12C16 13.104 16.896 14 18 14C19.104 14 20 13.104 20 12M14 12C14 10.896 13.104 10 12 10C10.896 10 10 10.896 10 12C10 13.104 10.896 14 12 14C13.104 14 14 13.104 14 12M6 14C4.896 14 4 13.104 4 12C4 10.896 4.896 10 6 10C7.104 10 8 10.896 8 12C8 13.104 7.104 14 6 14" fill-rule="evenodd" clip-rule="evenodd" fill="#AAAAAA"/></svg>',
     like: '<svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M11.5 1C10.077 1 8.824 1.673 8 2.703C7.176 1.673 5.923 1 4.5 1C2.015 1 0 3.015 0 5.5C0 11.5 8 15 8 15C8 15 16 11.5 16 5.5C16 3.015 13.985 1 11.5 1M11.5 3C12.879 3 14 4.121 14 5.5C14 8.861 10.201 11.594 8.00001 12.772C5.79601 11.593 2.00001 8.86 2.00001 5.5C2.00001 4.121 3.12101 3 4.50001 3C6.31701 3 8.00001 5 8.00001 5C8.00001 5 9.65901 3 11.5 3" fill-rule="evenodd" clip-rule="evenodd" fill="#111111"/></svg>',
@@ -402,19 +408,30 @@
   }
 
   /* ================= Render: karta Seznam hra ================= */
-  function gameHeader(withHelp, closeColor = '#111111', withRefresh = false){
+  function gameHeader(withHelp, closeColor = '#888888', withRefresh = false){
     return `
       <div class="hlavicka">
         <button class="redakce home" data-act="reset-card" title="Zpět na začátek">${IC.hra}<span class="name">Seznam hra</span></button>
-        <div class="icons"${withRefresh ? ' style="gap:12px"' : ''}>
+        <div class="icons" style="gap:12px">
           ${withRefresh ? `<button class="icon-btn" data-act="restart" aria-label="Začít hru znovu" title="Začít znovu">${IC.refresh}</button>`
-            : withHelp ? `<button class="icon-btn" data-act="help" aria-label="Nápověda">${IC.help}</button>` : ''}
+            : withHelp ? `<button class="icon-btn" data-act="help" aria-label="Nápověda" aria-expanded="${state.helpOpen}">${IC.help(state.helpOpen ? '#111111' : '#888888')}</button>` : ''}
           <button class="icon-btn" data-act="dismiss" aria-label="Skrýt">${IC.close(closeColor)}</button>
         </div>
       </div>`;
   }
+  /* Nápověda – bublina podle Figmy 5430:81331 */
+  function helpTip(){
+    if (!state.helpOpen) return '';
+    return `<div class="tip" role="tooltip" id="helpTip"><span class="tip-arrow"></span><div class="tip-body">Cílem této logické hry je vyplnit herní pole čísly <b>1 až 6</b> tak, aby se žádné číslo neopakovalo:
+v žádném řádku,
+v žádném sloupci,
+v žádné vyznačené oblasti 2 × 3.
+Některá čísla jsou už předem doplněná a nelze je změnit.
+Každé číslo <b>1 až 6</b> se tedy musí v každém řádku, sloupci i oblasti objevit právě jednou.
+Cílem hry je správně vyplnit všechna pole v co nejkratším čase, s co nejmenším počtem chyb a co nejmenším využitím nápověd.</div></div>`;
+  }
   function gameCard(){
-    if (state.optedOut) return `<article class="vse optout" id="gameCard" style="height:${state.optoutHeight}px">${gameHeader(true)}
+    if (state.optedOut) return `<article class="vse optout" id="gameCard" style="height:${state.optoutHeight}px">${gameHeader(true)}${helpTip()}
       <div class="optout-body" role="status"><p>Rozumím, nebudete dostávat Seznam hry</p>
         <button class="btn-undo" data-act="undo-optout"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M6.75 16C6.54167 16 6.36458 15.9271 6.21875 15.7812C6.07292 15.6354 6 15.4583 6 15.25C6 15.0417 6.07292 14.8646 6.21875 14.7188C6.36458 14.5729 6.54167 14.5 6.75 14.5H12C12.6944 14.5 13.2847 14.2569 13.7708 13.7708C14.2569 13.2847 14.5 12.6944 14.5 12C14.5 11.3056 14.2569 10.7153 13.7708 10.2292C13.2847 9.74306 12.6944 9.5 12 9.5H6.875L8.27083 10.9167C8.42361 11.0694 8.5 11.2465 8.5 11.4479C8.5 11.6493 8.42361 11.8264 8.27083 11.9792C8.11806 12.1319 7.94444 12.2083 7.75 12.2083C7.55556 12.2083 7.38194 12.1319 7.22917 11.9792L4.52083 9.27083C4.45139 9.20139 4.39931 9.12153 4.36458 9.03125C4.32986 8.94097 4.3125 8.84722 4.3125 8.75C4.3125 8.65278 4.32986 8.55903 4.36458 8.46875C4.39931 8.37847 4.45139 8.29861 4.52083 8.22917L7.20833 5.54167C7.36111 5.38889 7.53819 5.3125 7.73958 5.3125C7.94097 5.3125 8.11806 5.38889 8.27083 5.54167C8.42361 5.69444 8.50347 5.86806 8.51042 6.0625C8.51736 6.25694 8.44444 6.43056 8.29167 6.58333L6.875 8H12C13.1111 8 14.0556 8.38889 14.8333 9.16667C15.6111 9.94444 16 10.8889 16 12C16 13.1111 15.6111 14.0556 14.8333 14.8333C14.0556 15.6111 13.1111 16 12 16H6.75Z" fill="#111111"/></svg>Vrátit zpět</button></div></article>`;
     const cn = state.cardNotice ? `<div class="notice-wrap in-card" role="status"><div class="notice"><span>${esc(state.cardNotice)}</span></div></div>` : '';
@@ -424,7 +441,7 @@
     const hero = `<div class="hero"><h3>Mini Sudoku<br>na dnešní den</h3>${illu()}</div>`;
     const playedNote = played ? `<div class="played">Dnešní hru máš za sebou za ${fmtTime(played.secs)}</div>` : '';
     if (state.variant === 'A' && !state.choosing) return `
-    <article class="vse" id="gameCard">${gameHeader(false)}${cn}
+    <article class="vse" id="gameCard">${gameHeader(true)}${cn}${helpTip()}
       <div class="game-body">
         ${hero}
         <div class="actions">
@@ -436,7 +453,7 @@
       </div>
     </article>`;
     return `
-    <article class="vse" id="gameCard">${gameHeader(true)}${cn}
+    <article class="vse" id="gameCard">${gameHeader(true)}${cn}${helpTip()}
       <div class="game-body">
         <div class="intro">
           ${hero}
@@ -483,6 +500,8 @@
   }
 
   feedEl.addEventListener('click', e => {
+    e.szInFeed = true;   // feed si klik obslouží sám (re-render odpojí cílový prvek z DOM)
+    if (state.helpOpen && !e.target.closest('[data-act="help"]')) { state.helpOpen = false; renderFeed(); if (!e.target.closest('[data-act]')) return; }
     const d = e.target.closest('[data-diff]');
     if (d) { state.diff = d.dataset.diff; renderFeed(); return; }
     const cell = e.target.closest('.cell');
@@ -509,7 +528,7 @@
     if (act === 'undo') { state.hidden = false; state.hiddenNotice = null; renderFeed(); }
     if (act === 'explore') notify('Rozcestník her je v přípravě');
     if (act === 'leaderboard' && LEADERBOARD_URL.startsWith('#')) { e.preventDefault(); notify('Celkový žebříček zatím nemá adresu'); }
-    if (act === 'help') notify('Doplňte čísla tak, aby se v řádku, sloupci ani bloku neopakovala');
+    if (act === 'help') { state.helpOpen = !state.helpOpen; renderFeed(); }
   });
 
   $('#menufeed').addEventListener('click', e => {
@@ -656,7 +675,11 @@
     drawGame();
   }
 
+  document.addEventListener('click', e => {
+    if (state.helpOpen && !e.szInFeed) { state.helpOpen = false; renderFeed(); }
+  });
   document.addEventListener('keydown', e => {
+    if (e.key === 'Escape' && state.helpOpen) { state.helpOpen = false; renderFeed(); return; }
     if (!state.playing || !game.cfg) return;
     if (e.target.matches('input')) return;
     const n = game.cfg.n;
