@@ -487,8 +487,8 @@
       ${done ? `<div class="wg-done"><p>${word.won ? `Uhodnuto na ${word.guesses.length}. pokus!` : 'Tajné slovo bylo'}<br><b>${esc(WORDGAME.secret.toUpperCase())}</b></p>
           <button class="btn red" data-act="wg-again">Hrát znovu</button></div>`
         : `<p class="wg-intro">Uhodni tajné slovo. Čím víc tvůj tip souvisí s hledaným slovem, tím vyšší procento.</p>
-      <form class="wg-form" autocomplete="off"><input id="wgInput" type="text" placeholder="Napiš podstatné jméno…" aria-label="Tvůj tip" maxlength="30">
-        <button class="btn red wg-go" type="submit">Tipnout</button></form>
+      <div class="wg-form"><input id="wgInput" type="text" placeholder="Napiš podstatné jméno…" aria-label="Tvůj tip" maxlength="30" autocomplete="off" enterkeyhint="send">
+        <button class="btn red wg-go" type="button" data-act="wg-submit">Tipnout</button></div>
       ${word.msg ? `<p class="wg-msg">${esc(word.msg)}</p>` : ''}`}
       ${word.last && !done ? `<ul class="wg-list wg-lastlist">${guessRow(word.last, true)}</ul>` : ''}
       ${sorted.length ? `<ul class="wg-list">${sorted.map(g => guessRow(g, false)).join('')}</ul>` : ''}
@@ -628,19 +628,23 @@ Cílem hry je správně vyplnit všechna pole v co nejkratším čase, s co nejm
     if (act === 'undo-optout') { state.optedOut = false; renderFeed(); }
     if (act === 'undo') { state.hidden = false; state.hiddenNotice = null; renderFeed(); }
     if (act === 'explore') { stopGame(true); state.wordGame = true; state.choosing = false; renderFeed(); $('#gameCard')?.scrollIntoView({ block: 'start', behavior: 'smooth' }); setTimeout(() => $('#wgInput')?.focus({ preventScroll: true }), 350); return; }
+    if (act === 'wg-submit') { sendGuess(); return; }
     if (act === 'wg-giveup') { word.gaveUp = true; renderFeed(); return; }
     if (act === 'wg-again') { Object.assign(word, { guesses: [], last: null, msg: '', won: false, gaveUp: false }); renderFeed(); $('#wgInput')?.focus(); return; }
     if (act === 'leaderboard' && LEADERBOARD_URL.startsWith('#')) { e.preventDefault(); notify('Celkový žebříček zatím nemá adresu'); }
     if (act === 'help') { state.helpOpen = !state.helpOpen; renderFeed(); }
   });
 
-  feedEl.addEventListener('submit', e => {
-    const f = e.target.closest('.wg-form'); if (!f) return;
-    e.preventDefault();
+  // Tip se odesílá bez <form> (náhledy v sandboxu odesílání formulářů blokují): Enter v poli nebo tlačítko Tipnout
+  function sendGuess(){
+    const inp = $('#wgInput'); if (!inp) return;
     state.helpOpen = false;
-    submitGuess(f.querySelector('input').value);
+    submitGuess(inp.value);
     renderFeed();
     $('#wgInput')?.focus({ preventScroll: true });
+  }
+  feedEl.addEventListener('keydown', e => {
+    if (e.target.id === 'wgInput' && e.key === 'Enter' && !e.isComposing) { e.preventDefault(); sendGuess(); }
   });
 
   $('#menufeed').addEventListener('click', e => {
