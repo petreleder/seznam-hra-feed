@@ -493,7 +493,7 @@
   function gameHeader(withHelp, closeColor = '#888888', withRefresh = false){
     return `
       <div class="hlavicka">
-        <button class="redakce home" data-act="reset-card" title="Zpět na začátek">${IC.hra}<span class="name">Seznam hra</span></button>
+        <button class="redakce home" data-act="reset-card" title="Zpět na začátek">${IC.hra}<span class="name">Seznam hry</span></button>
         <div class="icons" style="gap:12px">
           ${withRefresh ? `<button class="icon-btn" data-act="restart" aria-label="Začít hru znovu" title="Začít znovu">${IC.refresh('#888888')}</button>`
             : withHelp ? `<button class="icon-btn" data-act="help" aria-label="Nápověda" aria-expanded="${state.helpOpen}">${IC.help(state.helpOpen ? '#111111' : '#888888')}</button>` : ''}
