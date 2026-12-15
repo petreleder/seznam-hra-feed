@@ -117,15 +117,16 @@
   /* ---------- hra v kartě (5395:70284) ---------- */
   /* Frame 5415:70856: pad 32/32/40/32, gap 32 (blok → klávesnice), gap 20 (nadpis → mřížka), gap 10 (nadpis ↔ časovač) */
   .play{padding:32px 32px 40px;display:flex;flex-direction:column;align-items:center;gap:32px}
-  .play-top{display:flex;flex-direction:column;align-items:center;gap:20px}
-  .play-head{display:flex;align-items:center;justify-content:space-between;gap:10px;width:288px;max-width:100%}
+  .play-top{display:flex;flex-direction:column;align-items:center;gap:20px;width:100%}
+  .play-head{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%}
   /* šipka zpět podle Figmy 5436:82174: kruh 36 px, černá 6 %, ikona 20 px neutral-1 */
   .btn-back{width:36px;height:36px;flex:none;border-radius:50%;background:rgba(0,0,0,.06);display:grid;place-items:center}
   .btn-back:hover{background:rgba(0,0,0,.1)}
   .play-head h3{margin:0;font:bold 24px/1.2 Arial, sans-serif;color:#111111;white-space:nowrap}
   /* časovač podle Figmy 5421:71726: background-4, r4, pad 5/8, Arial Regular 14 neutral-1 */
   .timer{background:rgba(0,0,0,.1);color:#111111;border-radius:4px;padding:5px 8px;font:14px/14px Arial, sans-serif;font-variant-numeric:tabular-nums}
-  .games{position:relative;width:288px;height:288px;border:1px solid #666666;border-radius:12px;overflow:hidden;display:grid;background:#ffffff}
+  /* tabulka přes celou šířku obsahu karty (odsazení 32 px zleva i zprava, jako ostatní obrazovky) */
+  .games{position:relative;width:100%;aspect-ratio:1;border:1px solid #666666;border-radius:12px;overflow:hidden;display:grid;background:#ffffff}
   .cell{border:0;border-right:1px solid #111111;border-bottom:1px solid #111111;background:#ffffff;display:grid;place-items:center;font:bold 20px/1 Arial, sans-serif;color:#111111;cursor:pointer;position:relative;user-select:none}
   /* rohová pole kopírují vnitřní radius mřížky (12 px − 1 px okraj) */
   .cell.tl,.cell.tl::after{border-top-left-radius:11px}
@@ -792,7 +793,7 @@ Cílem hry je správně vyplnit všechna pole v co nejkratším čase, s co nejm
 
   function drawGame(){
     const el = $('#play'); if (!el) return;
-    const { n, br, bc } = game.cfg, size = 288 / n, bad = wrongSet();
+    const { n, br, bc } = game.cfg, bad = wrongSet();
     const [sr, sc] = game.sel || [-1, -1];
     let cells = '';
     for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) {
@@ -804,8 +805,8 @@ Cílem hry je správně vyplnit všechna pole v co nejkratším čase, s co nejm
       cells += `<div class="${cls.join(' ')}" data-r="${r}" data-c="${c}" role="gridcell" aria-label="Řádek ${r + 1}, sloupec ${c + 1}${v ? ', ' + v : ''}" style="${game.won ? `animation-delay:${(r + c) * 40}ms` : ''}">${v || ''}</div>`;
     }
     let bars = '';
-    for (let c = bc; c < n; c += bc) bars += `<span class="bar-v" style="left:${c * size - 2}px"></span>`;
-    for (let r = br; r < n; r += br) bars += `<span class="bar-h" style="top:${r * size - 2}px"></span>`;
+    for (let c = bc; c < n; c += bc) bars += `<span class="bar-v" style="left:calc(${c / n * 100}% - 2px)"></span>`;
+    for (let r = br; r < n; r += br) bars += `<span class="bar-h" style="top:calc(${r / n * 100}% - 2px)"></span>`;
 
     const keys = [...Array(n).keys()].map(i => `<button class="key" data-key="${i + 1}">${i + 1}</button>`);
     keys.push(`<button class="key" data-key="del" aria-label="Smazat">${IC.backspace}</button>`);
