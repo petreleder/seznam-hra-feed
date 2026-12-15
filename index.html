@@ -123,8 +123,9 @@
   /* šipka zpět podle Figmy 5436:82174: kruh 36 px, černá 6 %, ikona 20 px neutral-1 */
   .btn-back{width:36px;height:36px;flex:none;border-radius:50%;background:rgba(0,0,0,.06);display:grid;place-items:center}
   .btn-back:hover{background:rgba(0,0,0,.1)}
-  /* šipka nad nadpisem nepřidává výšku: nadpis a ilustrace zůstanou na stejném místě jako na předchozí obrazovce */
-  .btn-back.abs{position:absolute;top:-4px;left:32px;z-index:1}
+  /* obrazovky se šipkou: blok šipka+nadpis (104 px) je na středu vůči ilustraci (82 px);
+     horní okraj o 11 px menší, takže ilustrace zůstane na stejném místě jako na výchozí kartě */
+  .has-back{padding-top:21px !important}
   .play-head h3{margin:0;font:bold 24px/1.2 Arial, sans-serif;color:#111111;white-space:nowrap}
   /* časovač podle Figmy 5421:71726: background-4, r4, pad 5/8, Arial Regular 14 neutral-1 */
   .timer{background:rgba(0,0,0,.1);color:#111111;border-radius:4px;padding:5px 8px;font:14px/14px Arial, sans-serif;font-variant-numeric:tabular-nums}
@@ -523,8 +524,8 @@
     const sorted = [...word.guesses].sort((a, b) => b.pct - a.pct);
     const done = word.won || word.gaveUp;
     // úvod: jen popis a tlačítko Začít hru
-    if (!word.started) return `<div class="wg wg-start">
-      <button class="btn-back abs" data-act="wg-exit" aria-label="Zpět" title="Zpět"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M6.52083 10.8333L10.6042 14.9167C10.7708 15.0833 10.8507 15.2778 10.8438 15.5C10.8368 15.7222 10.75 15.9167 10.5833 16.0833C10.4167 16.2361 10.2222 16.316 10 16.3229C9.77778 16.3299 9.58333 16.25 9.41667 16.0833L3.91667 10.5833C3.83333 10.5 3.77431 10.4097 3.73958 10.3125C3.70486 10.2153 3.6875 10.1111 3.6875 10C3.6875 9.88889 3.70486 9.78472 3.73958 9.6875C3.77431 9.59028 3.83333 9.5 3.91667 9.41667L9.41667 3.91667C9.56944 3.76389 9.76042 3.6875 9.98958 3.6875C10.2188 3.6875 10.4167 3.76389 10.5833 3.91667C10.75 4.08333 10.8333 4.28125 10.8333 4.51042C10.8333 4.73958 10.75 4.9375 10.5833 5.10417L6.52083 9.16667H15.8333C16.0694 9.16667 16.2674 9.24653 16.4271 9.40625C16.5868 9.56597 16.6667 9.76389 16.6667 10C16.6667 10.2361 16.5868 10.434 16.4271 10.5938C16.2674 10.7535 16.0694 10.8333 15.8333 10.8333H6.52083Z" fill="#111111"/></svg></button><div class="hero"><h3>Hledej slovo<br><span class="nowrap">pro dnešní den</span></h3>${document.getElementById('illuWord').innerHTML}</div>
+    if (!word.started) return `<div class="wg wg-start has-back">
+      <div class="hero hero-back"><div class="hero-col"><button class="btn-back" data-act="wg-exit" aria-label="Zpět" title="Zpět"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M6.52083 10.8333L10.6042 14.9167C10.7708 15.0833 10.8507 15.2778 10.8438 15.5C10.8368 15.7222 10.75 15.9167 10.5833 16.0833C10.4167 16.2361 10.2222 16.316 10 16.3229C9.77778 16.3299 9.58333 16.25 9.41667 16.0833L3.91667 10.5833C3.83333 10.5 3.77431 10.4097 3.73958 10.3125C3.70486 10.2153 3.6875 10.1111 3.6875 10C3.6875 9.88889 3.70486 9.78472 3.73958 9.6875C3.77431 9.59028 3.83333 9.5 3.91667 9.41667L9.41667 3.91667C9.56944 3.76389 9.76042 3.6875 9.98958 3.6875C10.2188 3.6875 10.4167 3.76389 10.5833 3.91667C10.75 4.08333 10.8333 4.28125 10.8333 4.51042C10.8333 4.73958 10.75 4.9375 10.5833 5.10417L6.52083 9.16667H15.8333C16.0694 9.16667 16.2674 9.24653 16.4271 9.40625C16.5868 9.56597 16.6667 9.76389 16.6667 10C16.6667 10.2361 16.5868 10.434 16.4271 10.5938C16.2674 10.7535 16.0694 10.8333 15.8333 10.8333H6.52083Z" fill="#111111"/></svg></button><h3>Hledej slovo<br><span class="nowrap">pro dnešní den</span></h3></div>${document.getElementById('illuWord').innerHTML}</div>
       <p class="wg-intro">Uhodni tajné slovo. Čím víc tvůj tip souvisí s hledaným slovem, tím vyšší procento.</p>
       <button class="btn red" data-act="wg-start">${word.guesses.length && !word.won && !word.gaveUp ? 'Pokračovat ve hře' : 'Začít hru'}</button>
     </div>`;
@@ -579,7 +580,7 @@ Cílem hry je správně vyplnit všechna pole v co nejkratším čase, s co nejm
     const played = store.get('played:' + todayKey(), null);
     const diffBtns = Object.entries(DIFFS).map(([k, d]) => `<button data-diff="${k}" aria-pressed="${state.diff === k}">${d.label}</button>`).join('');
     const hero = `<div class="hero"><h3>Mini Sudoku<br>na dnešní den</h3>${illu()}</div>`;
-    const heroBack = `<button class="btn-back abs" data-act="back-to-a" aria-label="Zpět" title="Zpět"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M6.52083 10.8333L10.6042 14.9167C10.7708 15.0833 10.8507 15.2778 10.8438 15.5C10.8368 15.7222 10.75 15.9167 10.5833 16.0833C10.4167 16.2361 10.2222 16.316 10 16.3229C9.77778 16.3299 9.58333 16.25 9.41667 16.0833L3.91667 10.5833C3.83333 10.5 3.77431 10.4097 3.73958 10.3125C3.70486 10.2153 3.6875 10.1111 3.6875 10C3.6875 9.88889 3.70486 9.78472 3.73958 9.6875C3.77431 9.59028 3.83333 9.5 3.91667 9.41667L9.41667 3.91667C9.56944 3.76389 9.76042 3.6875 9.98958 3.6875C10.2188 3.6875 10.4167 3.76389 10.5833 3.91667C10.75 4.08333 10.8333 4.28125 10.8333 4.51042C10.8333 4.73958 10.75 4.9375 10.5833 5.10417L6.52083 9.16667H15.8333C16.0694 9.16667 16.2674 9.24653 16.4271 9.40625C16.5868 9.56597 16.6667 9.76389 16.6667 10C16.6667 10.2361 16.5868 10.434 16.4271 10.5938C16.2674 10.7535 16.0694 10.8333 15.8333 10.8333H6.52083Z" fill="#111111"/></svg></button><div class="hero"><h3>Mini Sudoku<br>na dnešní den</h3>${illu()}</div>`;
+    const heroBack = `<div class="hero hero-back"><div class="hero-col"><button class="btn-back" data-act="back-to-a" aria-label="Zpět" title="Zpět"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M6.52083 10.8333L10.6042 14.9167C10.7708 15.0833 10.8507 15.2778 10.8438 15.5C10.8368 15.7222 10.75 15.9167 10.5833 16.0833C10.4167 16.2361 10.2222 16.316 10 16.3229C9.77778 16.3299 9.58333 16.25 9.41667 16.0833L3.91667 10.5833C3.83333 10.5 3.77431 10.4097 3.73958 10.3125C3.70486 10.2153 3.6875 10.1111 3.6875 10C3.6875 9.88889 3.70486 9.78472 3.73958 9.6875C3.77431 9.59028 3.83333 9.5 3.91667 9.41667L9.41667 3.91667C9.56944 3.76389 9.76042 3.6875 9.98958 3.6875C10.2188 3.6875 10.4167 3.76389 10.5833 3.91667C10.75 4.08333 10.8333 4.28125 10.8333 4.51042C10.8333 4.73958 10.75 4.9375 10.5833 5.10417L6.52083 9.16667H15.8333C16.0694 9.16667 16.2674 9.24653 16.4271 9.40625C16.5868 9.56597 16.6667 9.76389 16.6667 10C16.6667 10.2361 16.5868 10.434 16.4271 10.5938C16.2674 10.7535 16.0694 10.8333 15.8333 10.8333H6.52083Z" fill="#111111"/></svg></button><h3>Mini Sudoku<br>na dnešní den</h3></div>${illu()}</div>`;
     const playedNote = played ? `<div class="played">Dnešní hru máš za sebou za ${fmtTime(played.secs)}</div>` : '';
     if (state.variant === 'A' && !state.choosing) return `
     <article class="vse" id="gameCard">${gameHeader(true)}${cn}${helpTip()}
@@ -595,7 +596,7 @@ Cílem hry je správně vyplnit všechna pole v co nejkratším čase, s co nejm
     </article>`;
     return `
     <article class="vse" id="gameCard">${gameHeader(true)}${cn}${helpTip()}
-      <div class="game-body">
+      <div class="game-body${state.choosing ? ' has-back' : ''}">
         <div class="intro">
           ${state.choosing ? heroBack : hero}
           <p class="gdesc">Zjednodušená verze klasického sudoku. Zvolte si obtížnost a užijte si hru. <button data-act="help">Více</button></p>
