@@ -119,9 +119,9 @@
   /* Frame 5415:70856: pad 32/32/40/32, gap 32 (blok → klávesnice), gap 20 (nadpis → mřížka), gap 10 (nadpis ↔ časovač) */
   .play{padding:32px 32px 40px;display:flex;flex-direction:column;align-items:center;gap:32px}
   .play-top{display:flex;flex-direction:column;align-items:center;gap:20px;width:100%}
-  .play-head{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:0;width:100%}
-  .play-head .btn-back{justify-self:start}
-  .play-head .timer{justify-self:end}
+  /* šipka, nadpis 12 px vedle ní (zarovnaný doleva), časovač vpravo */
+  .play-head{display:flex;align-items:center;gap:12px;width:100%}
+  .play-head .timer{margin-left:auto}
   /* šipka zpět podle Figmy 5436:82174: kruh 36 px, černá 6 %, ikona 20 px neutral-1 */
   .btn-back{width:36px;height:36px;flex:none;border-radius:50%;background:rgba(0,0,0,.06);display:grid;place-items:center}
   .btn-back:hover{background:rgba(0,0,0,.1)}
@@ -182,10 +182,9 @@
   .wg-start{gap:32px}
   .wg-start .wg-intro{margin-top:-20px}
   .wg-head .btn-back{align-self:center}
-  /* šipka vlevo, nadpis přesně na středu, počet pokusů vpravo */
-  .wg-head{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:baseline;gap:0}
-  .wg-head .btn-back{justify-self:start}
-  .wg-head .wg-count{justify-self:end}
+  /* šipka, nadpis 12 px vedle ní (zarovnaný doleva), počet pokusů vpravo */
+  .wg-head{display:flex;align-items:baseline;gap:12px}
+  .wg-head .wg-count{margin-left:auto}
   /* text na stejné výšce jako šipka: řádek 36 px = výška šipky, nadpis i počet pokusů na společném účaří */
   .wg-head h3,.wg-head .wg-count{line-height:36px;position:relative;top:4px}
   .wg-head h3{margin:0;font:bold 24px/1.2 Arial, sans-serif;color:#111111}
