@@ -117,6 +117,9 @@
   .play{padding:32px 32px 40px;display:flex;flex-direction:column;align-items:center;gap:32px}
   .play-top{display:flex;flex-direction:column;align-items:center;gap:20px}
   .play-head{display:flex;align-items:center;justify-content:center;gap:10px}
+  /* šipka zpět podle Figmy 5436:82174: kruh 36 px, černá 6 %, ikona 20 px neutral-1 */
+  .btn-back{width:36px;height:36px;flex:none;border-radius:50%;background:rgba(0,0,0,.06);display:grid;place-items:center}
+  .btn-back:hover{background:rgba(0,0,0,.1)}
   .play-head h3{margin:0;font:bold 24px/1.2 Arial, sans-serif;color:#111111;white-space:nowrap}
   /* časovač podle Figmy 5421:71726: background-4, r4, pad 5/8, Arial Regular 14 neutral-1 */
   .timer{background:rgba(0,0,0,.1);color:#111111;border-radius:4px;padding:5px 8px;font:14px/14px Arial, sans-serif;font-variant-numeric:tabular-nums}
@@ -650,6 +653,8 @@ Cílem hry je správně vyplnit všechna pole v co nejkratším čase, s co nejm
     }
     if (act === 'play') startGame(state.diff);
     if (act === 'close-game') stopGame();
+    // šipka zpět v rozehrané hře: zastaví hru a vrátí o krok zpět (výběr obtížnosti / úvod varianty B)
+    if (act === 'back-from-game') { stopGame(true); state.restartTip = false; state.choosing = state.variant === 'A'; renderFeed(); return; }
     if (act === 'restart') {
       game.anim = true; startGame(game.diff); state.restartTip = true; renderFeed();
       setTimeout(() => { game.anim = false; }, 1050);
@@ -805,6 +810,7 @@ Cílem hry je správně vyplnit všechna pole v co nejkratším čase, s co nejm
     el.innerHTML = `
       <div class="play-top">
         <div class="play-head">
+          <button class="btn-back" data-act="back-from-game" aria-label="Zpět" title="Zpět"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M6.52083 10.8333L10.6042 14.9167C10.7708 15.0833 10.8507 15.2778 10.8438 15.5C10.8368 15.7222 10.75 15.9167 10.5833 16.0833C10.4167 16.2361 10.2222 16.316 10 16.3229C9.77778 16.3299 9.58333 16.25 9.41667 16.0833L3.91667 10.5833C3.83333 10.5 3.77431 10.4097 3.73958 10.3125C3.70486 10.2153 3.6875 10.1111 3.6875 10C3.6875 9.88889 3.70486 9.78472 3.73958 9.6875C3.77431 9.59028 3.83333 9.5 3.91667 9.41667L9.41667 3.91667C9.56944 3.76389 9.76042 3.6875 9.98958 3.6875C10.2188 3.6875 10.4167 3.76389 10.5833 3.91667C10.75 4.08333 10.8333 4.28125 10.8333 4.51042C10.8333 4.73958 10.75 4.9375 10.5833 5.10417L6.52083 9.16667H15.8333C16.0694 9.16667 16.2674 9.24653 16.4271 9.40625C16.5868 9.56597 16.6667 9.76389 16.6667 10C16.6667 10.2361 16.5868 10.434 16.4271 10.5938C16.2674 10.7535 16.0694 10.8333 15.8333 10.8333H6.52083Z" fill="#111111"/></svg></button>
           <h3>Mini Sudoku</h3>
           <div class="timer" id="timer">${fmtTime(game.secs)}</div>
         </div>
