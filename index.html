@@ -169,7 +169,6 @@
   .wg{padding:32px 32px 40px;display:flex;flex-direction:column;gap:16px}
   .wg-start{gap:32px}
   .wg-start .wg-intro{margin-top:-20px}
-  .wg-start .wg-back{margin-top:-16px}
   .wg-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
   .wg-head h3{margin:0;font:bold 24px/1.2 Arial, sans-serif;color:#111111}
   .wg-count{background:rgba(0,0,0,.1);color:#111111;border-radius:4px;padding:5px 8px;font:14px/14px Arial, sans-serif}
@@ -178,7 +177,11 @@
   .wg-form input{flex:1;min-width:0;height:48px;border:1px solid #cccccc;border-radius:24px;padding:0 18px;font:16px Arial, sans-serif;color:#111111;outline:0}
   .wg-form input:focus{border-color:#111111}
   .wg-form input::placeholder{color:#aaaaaa}
-  .wg-go{width:auto;height:48px;padding:0 20px}
+  .wg-form{position:relative}
+  .wg-form input{padding-right:56px}
+  /* malé kulaté tlačítko s šipkou uvnitř pole (background-p2, šipka primary-1) */
+  .wg-go{position:absolute;right:6px;top:6px;width:36px;height:36px;border-radius:50%;background:rgba(204,0,0,.10);display:grid;place-items:center}
+  .wg-go:hover{background:rgba(204,0,0,.16)}
   .wg-msg{margin:-4px 0 0;font:14px/20px Arial, sans-serif;color:#cc0000}
   .wg-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
   .wg-lastlist{padding-bottom:10px;border-bottom:1px solid rgba(0,0,0,.06)}
@@ -190,7 +193,6 @@
   .wg-pct{text-align:right;color:#666666;font-variant-numeric:tabular-nums}
   .wg-label{font-size:12px;font-weight:bold;white-space:nowrap}
   .wg-giveup{align-self:center;font:14px/20px Arial, sans-serif;color:#666666;text-decoration:underline}
-  .wg-back{margin-top:4px}
   .wg-done{display:flex;flex-direction:column;align-items:center;gap:16px;text-align:center}
   .wg-done p{margin:0;font:16px/24px Arial, sans-serif;color:#111111}
   .wg-done b{font-size:24px;letter-spacing:.06em;color:#00a201}
@@ -516,19 +518,17 @@
       <div class="hero"><h3>Hledej slovo<br>dne</h3>${document.getElementById('illuWord').innerHTML}</div>
       <p class="wg-intro">Uhodni tajné slovo. Čím víc tvůj tip souvisí s hledaným slovem, tím vyšší procento.</p>
       <button class="btn red" data-act="wg-start">Začít hru</button>
-      <button class="explore wg-back" data-act="reset-card">Zpět na Mini Sudoku</button>
     </div>`;
     return `<div class="wg">
       <div class="wg-head"><h3>Hledej slovo</h3><span class="wg-count">Pokusů: ${word.guesses.length}</span></div>
       ${done ? `<div class="wg-done"><p>${word.won ? `Uhodnuto na ${word.guesses.length}. pokus!` : 'Tajné slovo bylo'}<br><b>${esc(WORDGAME.secret.toUpperCase())}</b></p>
           <button class="btn red" data-act="wg-again">Hrát znovu</button></div>`
         : `<div class="wg-form"><input id="wgInput" type="text" placeholder="Napiš podstatné jméno…" aria-label="Tvůj tip" maxlength="30" autocomplete="off" enterkeyhint="send">
-        <button class="btn red wg-go" type="button" data-act="wg-submit">Tipnout</button></div>
+        <button class="wg-go" type="button" data-act="wg-submit" aria-label="Tipnout" title="Tipnout"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true"><path d="M3 9h11M9.5 4.5 14 9l-4.5 4.5" stroke="#cc0000" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>
       ${word.msg ? `<p class="wg-msg">${esc(word.msg)}</p>` : ''}`}
       ${word.last && !done ? `<ul class="wg-list wg-lastlist">${guessRow(word.last, true)}</ul>` : ''}
       ${sorted.length ? `<ul class="wg-list">${sorted.map(g => guessRow(g, false)).join('')}</ul>` : ''}
       ${!done && word.guesses.length >= 3 ? `<button class="wg-giveup" data-act="wg-giveup">Vzdát se a ukázat slovo</button>` : ''}
-      <button class="explore wg-back" data-act="reset-card">Zpět na Mini Sudoku</button>
     </div>`;
   }
   function submitGuess(raw){
