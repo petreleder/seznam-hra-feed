@@ -194,6 +194,8 @@
   .wg-go:hover{background:rgba(204,0,0,.16)}
   .wg-msg{margin:-4px 0 0;font:14px/20px Arial, sans-serif;color:#cc0000}
   .wg-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+  /* seznam tipů má strop 400 px, dál se posouvá uvnitř karty */
+  .wg-list:not(.wg-lastlist){max-height:400px;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin}
   .wg-lastlist{padding-bottom:10px;border-bottom:1px solid rgba(0,0,0,.06)}
   .wg-row{display:grid;grid-template-columns:96px 1fr 40px 70px;align-items:center;gap:8px;font:14px/20px Arial, sans-serif;color:#111111}
   .wg-row.last .wg-word{font-weight:bold}
