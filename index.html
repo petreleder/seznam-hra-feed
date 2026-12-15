@@ -192,8 +192,8 @@
   .wg-intro{margin:0;font:16px/21px Arial, sans-serif;color:#888888}
   .wg-form{display:flex;gap:8px}
   .wg-form input{flex:1;min-width:0;height:48px;border:1px solid #cccccc;border-radius:24px;padding:0 18px;font:16px Arial, sans-serif;color:#111111;outline:0}
-  /* aktivní pole: rámeček focus #7dbfff + měkký stín ve stejné barvě */
-  .wg-form input:focus,.wg-form input:focus-visible{border-color:#7dbfff;box-shadow:0 0 0 3px rgba(125,191,255,.35);outline:0}
+  /* aktivní pole: rámeček focus #7dbfff + měkký rozostřený stín (6 px) ve stejné barvě */
+  .wg-form input:focus,.wg-form input:focus-visible{border-color:#7dbfff;box-shadow:0 0 6px rgba(125,191,255,.6);outline:0}
   .wg-form input{transition:border-color .15s, box-shadow .15s}
   .wg-form input::placeholder{color:#aaaaaa}
   .wg-form{position:relative}
