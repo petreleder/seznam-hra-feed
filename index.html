@@ -95,7 +95,7 @@
   .game-body{position:relative;padding:32px 32px 40px;display:flex;flex-direction:column;gap:32px}
   .intro{display:flex;flex-direction:column;gap:12px}
   .hero{display:flex;align-items:center;gap:20px;height:82px}
-  .hero-back{height:auto;gap:24px}
+  .hero-back{height:auto;gap:24px;align-items:flex-start}
   .nowrap{white-space:nowrap}
   .hero-col{flex:1;display:flex;flex-direction:column;align-items:flex-start;gap:12px}
   .hero h3{margin:0;flex:1;font:bold 24px/28px Arial, sans-serif;color:#111111}
@@ -127,7 +127,6 @@
   .btn-back:hover{background:rgba(0,0,0,.1)}
   /* obrazovky se šipkou: blok šipka+nadpis (104 px) je na středu vůči ilustraci (82 px);
      horní okraj o 11 px menší, takže ilustrace zůstane na stejném místě jako na výchozí kartě */
-  .has-back{padding-top:21px !important}
   .play-head h3{margin:0;font:bold 24px/1.2 Arial, sans-serif;color:#111111;white-space:nowrap}
   /* časovač podle Figmy 5421:71726: background-4, r4, pad 5/8, Arial Regular 14 neutral-1 */
   .timer{color:#111111;font:14px/20px Arial, sans-serif;font-variant-numeric:tabular-nums}
@@ -218,7 +217,7 @@
   .wg-done p{margin:0;font:16px/24px Arial, sans-serif;color:#111111}
   .wg-done b{font-size:24px;letter-spacing:.06em;color:#00a201}
   /* ---------- rozcestník her ---------- */
-  .hub{padding:16px 32px 40px;display:flex;flex-direction:column;gap:24px}
+  .hub{padding:32px 32px 40px;display:flex;flex-direction:column;gap:24px}
   .hub-head h3{margin:0;font:bold 24px/1.2 Arial, sans-serif;color:#111111}
   .hub-list{display:flex;flex-direction:column;gap:12px}
   .hub-item{display:flex;align-items:center;gap:14px;width:100%;padding:14px 16px;border-radius:16px;background:rgba(0,0,0,.06);text-align:left}
@@ -234,7 +233,7 @@
   .hub-chev{flex:none}
 
   /* ---------- Pět písmen (Figma 5449:86912; barvy z palety) ---------- */
-  .five{padding:16px 15px 12px;display:flex;flex-direction:column;align-items:center;gap:20px}
+  .five{padding:32px 32px 24px;display:flex;flex-direction:column;align-items:center;gap:20px}
   .five-head{width:100%;max-width:272px}
   .five-head .wg-count{margin-left:auto}
   .five-head h3{margin:0;font:bold 24px/1.2 Arial, sans-serif;color:#111111}
@@ -252,10 +251,10 @@
   @keyframes fflip{0%{transform:rotateX(0);background:rgba(0,0,0,.1);color:#111111}49%{transform:rotateX(90deg);background:rgba(0,0,0,.1);color:#111111}50%{transform:rotateX(90deg)}100%{transform:rotateX(0)}}
   .fbtn{width:272px;height:48px;border-radius:24px}
   .fbtn.invalid{font-style:italic;font-weight:normal;color:#666666}
-  .fkb{display:flex;flex-direction:column;gap:5px;align-items:center}
-  .fkr{display:flex;gap:5px;justify-content:center}
-  .fk{width:30px;height:44px;border-radius:4px;border:1px solid #cccccc;background:#ffffff;font:bold 20px/1 Arial, sans-serif;color:#111111;display:grid;place-items:center;padding:0}
-  .fk.wide{width:40px}
+  .fkb{display:flex;flex-direction:column;gap:5px;align-items:center;width:100%}
+  .fkr{display:flex;gap:5px;justify-content:center;width:100%}
+  .fk{width:calc((100% - 45px) / 10);min-width:0;height:44px;border-radius:4px;border:1px solid #cccccc;background:#ffffff;font:bold 20px/1 Arial, sans-serif;color:#111111;display:grid;place-items:center;padding:0}
+  .fk.wide{width:calc((100% - 45px) / 10 * 1.4)}
   .fk.correct{background:rgba(0,162,1,.12);border-color:#00a201;color:#00a201}
   .fk.present{background:rgba(255,174,0,.12);border-color:#ffae00;color:#ffae00}
   .fk.absent{background:rgba(0,0,0,.1);border-color:#666666;color:#666666}
