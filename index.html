@@ -663,6 +663,7 @@
       }
       rows.push(`<div class="frow${isCur && five.shake ? ' shake' : ''}">${cells}</div>`);
     }
+    five.guesses.forEach(g => g.fresh = false); /* otočení jen jednou, při odeslání slova */
     const ks = fiveKeyStates();
     const key = k => `<button class="fk ${ks[k] || ''}" data-fk="${k}">${k}</button>`;
     const kb = `<div class="fkb">
