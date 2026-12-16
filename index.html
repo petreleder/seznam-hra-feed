@@ -121,7 +121,7 @@
   .play-top{display:flex;flex-direction:column;align-items:center;gap:20px;width:100%}
   /* šipka, nadpis 12 px vedle ní (zarovnaný doleva), časovač vpravo */
   .play-head{display:flex;align-items:center;gap:12px;width:100%}
-  .play-head .timer{margin-left:auto}
+  .play-head .timer{margin-left:auto;position:relative;top:1.5px}
   /* šipka zpět podle Figmy 5436:82174: kruh 36 px, černá 6 %, ikona 20 px neutral-1 */
   .btn-back{width:36px;height:36px;flex:none;border-radius:50%;background:rgba(0,0,0,.06);display:grid;place-items:center}
   .btn-back:hover{background:rgba(0,0,0,.1)}
@@ -130,7 +130,7 @@
   .has-back{padding-top:21px !important}
   .play-head h3{margin:0;font:bold 24px/1.2 Arial, sans-serif;color:#111111;white-space:nowrap}
   /* časovač podle Figmy 5421:71726: background-4, r4, pad 5/8, Arial Regular 14 neutral-1 */
-  .timer{background:rgba(0,0,0,.1);color:#111111;border-radius:4px;padding:5px 8px;font:14px/14px Arial, sans-serif;font-variant-numeric:tabular-nums}
+  .timer{color:#111111;font:14px/20px Arial, sans-serif;font-variant-numeric:tabular-nums}
   /* tabulka přes celou šířku obsahu karty (odsazení 32 px zleva i zprava, jako ostatní obrazovky) */
   .games{position:relative;width:100%;aspect-ratio:1;border:1px solid #666666;border-radius:12px;overflow:hidden;display:grid;background:#ffffff}
   .cell{border:0;border-right:1px solid #111111;border-bottom:1px solid #111111;background:#ffffff;display:grid;place-items:center;font:bold 20px/1 Arial, sans-serif;color:#111111;cursor:pointer;position:relative;user-select:none}
