@@ -205,7 +205,7 @@
   /* seznam tipů má strop 400 px, dál se posouvá uvnitř karty */
   .wg-list:not(.wg-lastlist){max-height:400px;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin}
   .wg-lastlist{padding-bottom:10px;border-bottom:1px solid rgba(0,0,0,.06)}
-  .wg-row{display:grid;grid-template-columns:96px 1fr 40px 70px;align-items:center;gap:8px;font:14px/20px Arial, sans-serif;color:#111111}
+  .wg-row{display:grid;grid-template-columns:96px 1fr 44px;align-items:center;gap:8px;font:14px/20px Arial, sans-serif;color:#111111}
   .wg-row.last .wg-word{font-weight:bold}
   .wg-word{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .wg-bar{height:10px;border-radius:5px;background:rgba(0,0,0,.06);overflow:hidden}
@@ -574,7 +574,7 @@
     const h = heat(g.pct);
     return `<li class="wg-row${isLast ? ' last' : ''}"><span class="wg-word">${esc(g.word)}</span>
       <span class="wg-bar"><span style="width:${Math.max(g.pct, 3)}%;background:${h.color}"></span></span>
-      <span class="wg-pct">${g.pct} %</span><span class="wg-label" style="color:${h.color}">${h.label}</span></li>`;
+      <span class="wg-pct">${g.pct} %</span></li>`;
   }
   function wordGameBody(){
     const sorted = [...word.guesses].sort((a, b) => b.pct - a.pct);
@@ -724,7 +724,7 @@ Diakritiku psát nemusíš.</div></div>`;
     if (state.hub) return `<div class="tip" role="tooltip" id="helpTip"><span class="tip-arrow"></span><div class="tip-body">Vyber si jednu z her. Každý den čeká nové zadání.</div></div>`;
     if (state.wordGame) return `<div class="tip" role="tooltip" id="helpTip"><span class="tip-arrow"></span><div class="tip-body">Uhodni tajné slovo dne. Piš <b>podstatná jména</b> v jednotném čísle a prvním pádě.
 Každý tip dostane <b>procenta</b> podle toho, jak moc významem souvisí s hledaným slovem – nejde o podobnost písmen.
-Čím je pruh teplejší, tím jsi blíž: Ledově, Zima, Vlažně, Přihořívá, Hoří.
+Čím vyšší procento a teplejší barva pruhu, tím jsi blíž.
 Nejbližší tipy jsou v seznamu nahoře, využij je jako vodítko.</div></div>`;
     return `<div class="tip" role="tooltip" id="helpTip"><span class="tip-arrow"></span><div class="tip-body">Cílem této logické hry je vyplnit herní pole čísly <b>1 až 6</b> tak, aby se žádné číslo neopakovalo:
 v žádném řádku,
