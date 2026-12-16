@@ -565,8 +565,9 @@
     return { word: input, pct: 1 + (hash(plain(input)) % 18) };
   }
   /* Barva pruhu: plynulý přechod mezi barvami palety LightRed
-     0 % special-blue #3162af → 30 % focus #7dbfff → 55 % secondary-1 #ffae00 → 100 % primary-1 #cc0000 */
-  const HEAT_STOPS = [[0, '#3162af'], [30, '#7dbfff'], [55, '#ffae00'], [100, '#cc0000']];
+     0–44 % modrá: special-blue #3162af → #5790d7 (půl na půl #3162af a focus #7dbfff),
+     od 45 % teplé: secondary-1 #ffae00 → primary-1 #cc0000. Bez vybledlých přechodů. */
+  const HEAT_STOPS = [[0, '#3162af'], [44, '#5790d7'], [45, '#ffae00'], [100, '#cc0000']];
   const heat = p => {
     p = Math.max(0, Math.min(100, p));
     for (let i = 1; i < HEAT_STOPS.length; i++) {
