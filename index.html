@@ -217,6 +217,49 @@
   .wg-done{display:flex;flex-direction:column;align-items:center;gap:16px;text-align:center}
   .wg-done p{margin:0;font:16px/24px Arial, sans-serif;color:#111111}
   .wg-done b{font-size:24px;letter-spacing:.06em;color:#00a201}
+  /* ---------- rozcestník her ---------- */
+  .hub{padding:32px 32px 40px;display:flex;flex-direction:column;gap:24px}
+  .hub-head h3{margin:0;font:bold 24px/1.2 Arial, sans-serif;color:#111111}
+  .hub-list{display:flex;flex-direction:column;gap:12px}
+  .hub-item{display:flex;align-items:center;gap:14px;width:100%;padding:14px 16px;border-radius:16px;background:rgba(0,0,0,.06);text-align:left}
+  .hub-item:hover{background:rgba(0,0,0,.1)}
+  .hub-icon{display:flex;gap:3px;flex:none}
+  .hub-icon .ht{width:22px;height:22px;border-radius:4px;background:rgba(0,0,0,.1);display:grid;place-items:center;font:bold 13px/1 Arial, sans-serif;font-style:normal;color:#111111}
+  .hub-icon .ht.g{background:#00a201;color:#ffffff}
+  .hub-icon .ht.y{background:#ffae00;color:#ffffff}
+  .hub-text{flex:1;display:flex;flex-direction:column;gap:2px;min-width:0}
+  .hub-text b{font:bold 16px/20px Arial, sans-serif;color:#111111}
+  .hub-text span{font:14px/18px Arial, sans-serif;color:#888888}
+  .hub-chev{flex:none}
+
+  /* ---------- Pět písmen (Figma 5449:86912; barvy z palety) ---------- */
+  .five{padding:16px 15px 12px;display:flex;flex-direction:column;align-items:center;gap:20px}
+  .five-head{width:100%;max-width:311px}
+  .five-head h3{margin:0;font:bold 24px/1.2 Arial, sans-serif;color:#111111}
+  .fgrid{display:flex;flex-direction:column;gap:8px}
+  .frow{display:flex;gap:8px}
+  .frow.shake{animation:fshake .4s ease}
+  @keyframes fshake{20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}
+  .ft{width:48px;height:48px;border-radius:4px;background:rgba(0,0,0,.1);display:grid;place-items:center;font:bold 24px/1 Arial, sans-serif;color:#111111;text-transform:uppercase}
+  .ft.active{box-shadow:inset 0 0 0 2px #111111}
+  .ft.correct,.ft.present,.ft.absent{color:#ffffff}
+  .ft.correct{background:#00a201}
+  .ft.present{background:#ffae00}
+  .ft.absent{background:#888888}
+  .ft.flip{animation:fflip .45s ease both}
+  @keyframes fflip{0%{transform:rotateX(0);background:rgba(0,0,0,.1);color:#111111}49%{transform:rotateX(90deg);background:rgba(0,0,0,.1);color:#111111}50%{transform:rotateX(90deg)}100%{transform:rotateX(0)}}
+  .fbtn{width:272px;height:48px;border-radius:24px}
+  .fbtn.invalid{font-style:italic;font-weight:normal;color:#666666}
+  .fkb{display:flex;flex-direction:column;gap:5px;align-items:center}
+  .fkr{display:flex;gap:5px;justify-content:center}
+  .fk{width:30px;height:44px;border-radius:4px;border:1px solid #cccccc;background:#ffffff;font:bold 20px/1 Arial, sans-serif;color:#111111;display:grid;place-items:center;padding:0}
+  .fk.wide{width:40px}
+  .fk.correct{background:rgba(0,162,1,.12);border-color:#00a201;color:#00a201}
+  .fk.present{background:rgba(255,174,0,.12);border-color:#ffae00;color:#ffae00}
+  .fk.absent{background:rgba(0,0,0,.1);border-color:#666666;color:#666666}
+  .fdone{display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;width:272px}
+  .fdone h4{margin:0;font:bold 24px/28px Arial, sans-serif;color:#111111}
+  .fdone p{margin:0 0 15px;font:14px/21px Arial, sans-serif;color:#888888}
   /* stav po „Nechci dostávat hry“ (Figma 5425:72231): karta zůstává ve stejné výšce, obsah na středu */
   #gameCard.optout{display:flex;flex-direction:column}
   .optout-body{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:24px;padding:32px 32px 40px;text-align:center}
@@ -562,9 +605,118 @@
     word.msg = ''; word.guesses.push(g); word.last = g;
     if (g.pct >= 100) word.won = true;
   }
+
+  /* ================= Rozcestník her ================= */
+  function hubBody(){
+    const item = (act, name, desc, tiles) => `<button class="hub-item" data-act="${act}">
+        <span class="hub-icon" aria-hidden="true">${tiles}</span>
+        <span class="hub-text"><b>${name}</b><span>${desc}</span></span>
+        <svg class="hub-chev" width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M8 5l5 5-5 5" stroke="#111111" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>`;
+    return `<div class="hub">
+      <div class="play-head hub-head"><button class="btn-back" data-act="hub-exit" aria-label="Zpět" title="Zpět"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M6.52083 10.8333L10.6042 14.9167C10.7708 15.0833 10.8507 15.2778 10.8438 15.5C10.8368 15.7222 10.75 15.9167 10.5833 16.0833C10.4167 16.2361 10.2222 16.316 10 16.3229C9.77778 16.3299 9.58333 16.25 9.41667 16.0833L3.91667 10.5833C3.83333 10.5 3.77431 10.4097 3.73958 10.3125C3.70486 10.2153 3.6875 10.1111 3.6875 10C3.6875 9.88889 3.70486 9.78472 3.73958 9.6875C3.77431 9.59028 3.83333 9.5 3.91667 9.41667L9.41667 3.91667C9.56944 3.76389 9.76042 3.6875 9.98958 3.6875C10.2188 3.6875 10.4167 3.76389 10.5833 3.91667C10.75 4.08333 10.8333 4.28125 10.8333 4.51042C10.8333 4.73958 10.75 4.9375 10.5833 5.10417L6.52083 9.16667H15.8333C16.0694 9.16667 16.2674 9.24653 16.4271 9.40625C16.5868 9.56597 16.6667 9.76389 16.6667 10C16.6667 10.2361 16.5868 10.434 16.4271 10.5938C16.2674 10.7535 16.0694 10.8333 15.8333 10.8333H6.52083Z" fill="#111111"/></svg></button><h3>Další hry</h3></div>
+      <div class="hub-list">
+        ${item('open-word', 'Hledej slovo', 'Hádej slovo dne podle toho, jak moc souvisí', '<i class="ht g">S</i><i class="ht">?</i>')}
+        ${item('open-five', 'Pět písmen', 'Uhodni slovo o pěti písmenech na 5 pokusů', '<i class="ht g">P</i><i class="ht y">Í</i>')}
+      </div>
+    </div>`;
+  }
+
+  /* ================= Pět písmen (podle Figmy 5449:86912) =================
+     5 pokusů, slovo o 5 písmenech; zelená = správné písmeno na správném místě,
+     oranžovožlutá = písmeno ve slově je, ale jinde, šedá = písmeno ve slově není.
+     Diakritika se při hodnocení nerozlišuje (PECET = PEČEŤ), správná písmena se ukážou s diakritikou. */
+  const FIVE_WORDS = 'balón banka barva bedna běžec bitva blesk bouda brada brána bratr budík bunda cesta cihla činka dárek datel deska dobro domek dráha dudek dýmka džbán forma fotka hádka harfa hasič hlava hlína holka hotel houba hrách hrana hrnec hrnek chata chléb chlad jazyk jehla jelen jídlo jitro kabát kačer kakao kámen kanál kapsa karta kauce klika kniha kočka kokos koláč kolej koník kopec kotel kotva koule kozel krása krček křída kukla kůlna kytka lampa láska lékař lekce lesík lilek liška louka malíř matka měsíc metro mince mrkev mýdlo myška nůžky obraz opice ovoce palec panna papír pásek pečeť pekař pilot písek píseň pokoj pomoc popel prach práce prase puška rytíř řemen salám sedlo sklep slovo stěna strom strop sukně šachy šátek šípek škola šunka talíř tanec tenis těsto tráva ulice vánek vejce vesta víčko vidle voják vrána vrata vstup výlet zámek zebra zlato zmije zubař žabka žluva bříza okres mléko máslo salát guláš banán sedák'.split(' ');
+  const FIVE_SECRETS = 'pečeť kniha louka strom mléko jelen kočka zámek dárek škola koláč lampa tráva měsíc výlet opice zlato písek houba'.split(' ');
+  const FIVE_SET = new Set(FIVE_WORDS.map(w => plain5(w)));
+  function plain5(t){ return t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toUpperCase(); }
+  const five = { secret: '', guesses: [], cur: '', done: false, won: false, invalid: false, shake: false };
+  function fiveReset(){
+    const d = new Date(); const idx = Math.floor((Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 864e5)) % FIVE_SECRETS.length;
+    Object.assign(five, { secret: FIVE_SECRETS[idx].toUpperCase(), guesses: [], cur: '', done: false, won: false, invalid: false, shake: false });
+  }
+  function fiveScore(guess){
+    const sec = plain5(five.secret), res = Array(5).fill('absent'), left = {};
+    for (let i = 0; i < 5; i++) if (guess[i] === sec[i]) res[i] = 'correct'; else left[sec[i]] = (left[sec[i]] || 0) + 1;
+    for (let i = 0; i < 5; i++) if (res[i] !== 'correct' && left[guess[i]]) { res[i] = 'present'; left[guess[i]]--; }
+    return res;
+  }
+  function fiveKeyStates(){
+    const rank = { absent: 1, present: 2, correct: 3 }, st = {};
+    for (const g of five.guesses) g.res.forEach((r, i) => { const k = g.word[i]; if (!st[k] || rank[r] > rank[st[k]]) st[k] = r; });
+    return st;
+  }
+  const ORD = ['první', 'druhý', 'třetí', 'čtvrtý', 'pátý'];
+  function fiveBody(){
+    const rows = [];
+    for (let r = 0; r < 5; r++) {
+      const g = five.guesses[r]; const isCur = r === five.guesses.length && !five.done;
+      let cells = '';
+      for (let c = 0; c < 5; c++) {
+        if (g) {
+          const shown = g.res[c] === 'correct' ? five.secret[c] : g.word[c];
+          cells += `<span class="ft ${g.res[c]}${g.fresh ? ' flip' : ''}" style="${g.fresh ? `animation-delay:${c * 110}ms` : ''}">${shown}</span>`;
+        } else if (isCur) {
+          const ch = five.cur[c] || ''; const active = c === Math.min(five.cur.length, 4) && five.cur.length < 5 || (five.cur.length === 5 && c === 4);
+          cells += `<span class="ft${ch ? ' filled' : ''}${active ? ' active' : ''}">${ch}</span>`;
+        } else cells += '<span class="ft"></span>';
+      }
+      rows.push(`<div class="frow${isCur && five.shake ? ' shake' : ''}">${cells}</div>`);
+    }
+    const ks = fiveKeyStates();
+    const key = k => `<button class="fk ${ks[k] || ''}" data-fk="${k}">${k}</button>`;
+    const kb = `<div class="fkb">
+      <div class="fkr">${'QWERTZUIOP'.split('').map(key).join('')}</div>
+      <div class="fkr">${'ASDFGHJKL'.split('').map(key).join('')}</div>
+      <div class="fkr">${'YXCVBNM'.split('').map(key).join('')}<button class="fk wide" data-fk="DEL" aria-label="Smazat"><svg width="20" height="20" viewBox="0 0 20 20" fill="none"><path transform="translate(1.67 3.33)" d="M7.83333 10L10 7.83333L12.1667 10L13.3333 8.83333L11.1667 6.66667L13.3333 4.5L12.1667 3.33333L10 5.5L7.83333 3.33333L6.66667 4.5L8.83333 6.66667L6.66667 8.83333L7.83333 10ZM5.83333 13.3333C5.56944 13.3333 5.31944 13.2743 5.08333 13.1562C4.84722 13.0382 4.65278 12.875 4.5 12.6667L0 6.66667L4.5 0.666667C4.65278 0.458333 4.84722 0.295139 5.08333 0.177083C5.31944 0.0590278 5.56944 0 5.83333 0H15C15.4583 0 15.8507 0.163194 16.1771 0.489583C16.5035 0.815972 16.6667 1.20833 16.6667 1.66667V11.6667C16.6667 12.125 16.5035 12.5174 16.1771 12.8437C15.8507 13.1701 15.4583 13.3333 15 13.3333H5.83333ZM2.08333 6.66667L5.83333 11.6667H15V1.66667H5.83333L2.08333 6.66667Z" fill="#111111"/></svg></button></div>
+    </div>`;
+    let below;
+    if (five.done) {
+      below = `<div class="fdone"><h4>${five.won ? `Výborně, zvládli jste to na ${ORD[five.guesses.length - 1]} pokus` : `Tentokrát to nevyšlo, hledané slovo bylo ${esc(five.secret)}`}</h4>
+        <p>Další slovo na vyluštění najdete<br>na Seznamu zase zítra</p>
+        <button class="btn red fbtn" data-act="five-close">Zavřít</button></div>`;
+    } else {
+      below = `<button class="btn red fbtn${five.invalid ? ' invalid' : ''}" data-act="five-check">${five.invalid ? 'Neexistující slovo' : 'Zkontrolovat'}</button>${kb}`;
+    }
+    return `<div class="five">
+      <div class="play-head five-head"><button class="btn-back" data-act="five-exit" aria-label="Zpět" title="Zpět"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M6.52083 10.8333L10.6042 14.9167C10.7708 15.0833 10.8507 15.2778 10.8438 15.5C10.8368 15.7222 10.75 15.9167 10.5833 16.0833C10.4167 16.2361 10.2222 16.316 10 16.3229C9.77778 16.3299 9.58333 16.25 9.41667 16.0833L3.91667 10.5833C3.83333 10.5 3.77431 10.4097 3.73958 10.3125C3.70486 10.2153 3.6875 10.1111 3.6875 10C3.6875 9.88889 3.70486 9.78472 3.73958 9.6875C3.77431 9.59028 3.83333 9.5 3.91667 9.41667L9.41667 3.91667C9.56944 3.76389 9.76042 3.6875 9.98958 3.6875C10.2188 3.6875 10.4167 3.76389 10.5833 3.91667C10.75 4.08333 10.8333 4.28125 10.8333 4.51042C10.8333 4.73958 10.75 4.9375 10.5833 5.10417L6.52083 9.16667H15.8333C16.0694 9.16667 16.2674 9.24653 16.4271 9.40625C16.5868 9.56597 16.6667 9.76389 16.6667 10C16.6667 10.2361 16.5868 10.434 16.4271 10.5938C16.2674 10.7535 16.0694 10.8333 15.8333 10.8333H6.52083Z" fill="#111111"/></svg></button><h3>Pět písmen</h3><span class="wg-count">Pokus ${Math.min(five.guesses.length + (five.done ? 0 : 1), 5)}/5</span></div>
+      <div class="fgrid">${rows.join('')}</div>
+      ${below}
+    </div>`;
+  }
+  let fiveInvT;
+  function fiveType(k){
+    if (five.done) return;
+    if (k === 'DEL') five.cur = five.cur.slice(0, -1);
+    else if (k === 'ENTER') return fiveCheck();
+    else if (/^[A-Z]$/.test(k) && five.cur.length < 5) five.cur += k;
+    five.invalid = false; five.shake = false; renderFeed();
+  }
+  function fiveCheck(){
+    if (five.done) return;
+    if (five.cur.length < 5 || !FIVE_SET.has(five.cur)) {
+      five.invalid = five.cur.length === 5; five.shake = true; renderFeed();
+      clearTimeout(fiveInvT); fiveInvT = setTimeout(() => { five.invalid = false; five.shake = false; if (state.fiveGame) renderFeed(); }, 1600);
+      return;
+    }
+    five.guesses.forEach(g => g.fresh = false);
+    const res = fiveScore(five.cur);
+    five.guesses.push({ word: five.cur, res, fresh: true });
+    five.cur = '';
+    if (res.every(r => r === 'correct')) { five.won = true; five.done = true; }
+    else if (five.guesses.length >= 5) five.done = true;
+    renderFeed();
+  }
   /* Nápověda – bublina podle Figmy 5430:81331 */
   function helpTip(){
     if (!state.helpOpen) return '';
+    if (state.fiveGame) return `<div class="tip" role="tooltip" id="helpTip"><span class="tip-arrow"></span><div class="tip-body">Uhodni tajné slovo o <b>pěti písmenech</b>. Máš na to <b>5 pokusů</b>.
+Napiš slovo a dej Zkontrolovat. Barva políček ukáže, jak blízko jsi:
+<b>zelená</b> – písmeno je ve slově na správném místě,
+<b>oranžová</b> – písmeno ve slově je, ale jinde,
+<b>šedá</b> – písmeno ve slově není.
+Diakritiku psát nemusíš.</div></div>`;
+    if (state.hub) return `<div class="tip" role="tooltip" id="helpTip"><span class="tip-arrow"></span><div class="tip-body">Vyber si jednu z her. Každý den čeká nové zadání.</div></div>`;
     if (state.wordGame) return `<div class="tip" role="tooltip" id="helpTip"><span class="tip-arrow"></span><div class="tip-body">Uhodni tajné slovo dne. Piš <b>podstatná jména</b> v jednotném čísle a prvním pádě.
 Každý tip dostane <b>procenta</b> podle toho, jak moc významem souvisí s hledaným slovem – nejde o podobnost písmen.
 Čím je pruh teplejší, tím jsi blíž: Ledově, Zima, Vlažně, Přihořívá, Hoří.
@@ -585,6 +737,8 @@ Cílem hry je správně vyplnit všechna pole v co nejkratším čase, s co nejm
     if (state.optedOut) return `<article class="vse optout" id="gameCard" style="height:${state.optoutHeight}px">${gameHeader(true)}${helpTip()}
       <div class="optout-body" role="status"><p>Rozumím, nebudete dostávat Seznam hry</p>
         <button class="btn-undo" data-act="undo-optout"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M6.75 16C6.54167 16 6.36458 15.9271 6.21875 15.7812C6.07292 15.6354 6 15.4583 6 15.25C6 15.0417 6.07292 14.8646 6.21875 14.7188C6.36458 14.5729 6.54167 14.5 6.75 14.5H12C12.6944 14.5 13.2847 14.2569 13.7708 13.7708C14.2569 13.2847 14.5 12.6944 14.5 12C14.5 11.3056 14.2569 10.7153 13.7708 10.2292C13.2847 9.74306 12.6944 9.5 12 9.5H6.875L8.27083 10.9167C8.42361 11.0694 8.5 11.2465 8.5 11.4479C8.5 11.6493 8.42361 11.8264 8.27083 11.9792C8.11806 12.1319 7.94444 12.2083 7.75 12.2083C7.55556 12.2083 7.38194 12.1319 7.22917 11.9792L4.52083 9.27083C4.45139 9.20139 4.39931 9.12153 4.36458 9.03125C4.32986 8.94097 4.3125 8.84722 4.3125 8.75C4.3125 8.65278 4.32986 8.55903 4.36458 8.46875C4.39931 8.37847 4.45139 8.29861 4.52083 8.22917L7.20833 5.54167C7.36111 5.38889 7.53819 5.3125 7.73958 5.3125C7.94097 5.3125 8.11806 5.38889 8.27083 5.54167C8.42361 5.69444 8.50347 5.86806 8.51042 6.0625C8.51736 6.25694 8.44444 6.43056 8.29167 6.58333L6.875 8H12C13.1111 8 14.0556 8.38889 14.8333 9.16667C15.6111 9.94444 16 10.8889 16 12C16 13.1111 15.6111 14.0556 14.8333 14.8333C14.0556 15.6111 13.1111 16 12 16H6.75Z" fill="#111111"/></svg>Vrátit zpět</button></div></article>`;
+    if (state.hub) return `<article class="vse" id="gameCard">${gameHeader(true)}${helpTip()}${hubBody()}</article>`;
+    if (state.fiveGame) return `<article class="vse" id="gameCard">${gameHeader(true)}${helpTip()}${fiveBody()}</article>`;
     if (state.wordGame) return `<article class="vse" id="gameCard">${gameHeader(true)}${helpTip()}${wordGameBody()}</article>`;
     const cn = state.cardNotice ? `<div class="notice-wrap in-card" role="status"><div class="notice"><span>${esc(state.cardNotice)}</span></div></div>` : '';
     if (state.playing) return `<article class="vse" id="gameCard">${gameHeader(false, '#888888', true)}${cn}${restartTip()}<div class="play" id="play"></div></article>`;
@@ -659,6 +813,8 @@ Cílem hry je správně vyplnit všechna pole v co nejkratším čase, s co nejm
     const d = e.target.closest('[data-diff]');
     if (d) { state.diff = d.dataset.diff; renderFeed(); return; }
     const cell = e.target.closest('.cell');
+    const fk = e.target.closest('[data-fk]');
+    if (fk) { fiveType(fk.dataset.fk); return; }
     if (cell && !game.won) { game.sel = [+cell.dataset.r, +cell.dataset.c]; drawGame(); return; }
     const k = e.target.closest('[data-key]');
     if (k) { setValue(k.dataset.key === 'del' ? 0 : +k.dataset.key); return; }
@@ -666,7 +822,7 @@ Cílem hry je správně vyplnit všechna pole v co nejkratším čase, s co nejm
     const act = b.dataset.act;
     if (act === 'try') { state.choosing = true; renderFeed(); return; }
     if (act === 'reset-card') {
-      stopGame(true); state.choosing = false; state.optedOut = false; state.wordGame = false; state.variant = 'A';
+      stopGame(true); state.choosing = false; state.optedOut = false; state.wordGame = false; state.hub = false; state.fiveGame = false; state.variant = 'A';
       document.querySelectorAll('#variantSeg button').forEach(x => x.setAttribute('aria-pressed', x.dataset.v === 'A'));
       renderFeed(); return;
     }
@@ -687,10 +843,15 @@ Cílem hry je správně vyplnit všechna pole v co nejkratším čase, s co nejm
     }
     if (act === 'undo-optout') { state.optedOut = false; renderFeed(); }
     if (act === 'undo') { state.hidden = false; state.hiddenNotice = null; renderFeed(); }
-    if (act === 'explore') { stopGame(true); state.wordGame = true; state.choosing = false; word.started = false; renderFeed(); $('#gameCard')?.scrollIntoView({ block: 'start', behavior: 'smooth' }); return; }
+    if (act === 'explore') { stopGame(true); state.hub = true; state.wordGame = false; state.fiveGame = false; state.choosing = false; renderFeed(); $('#gameCard')?.scrollIntoView({ block: 'start', behavior: 'smooth' }); return; }
     if (act === 'wg-submit') { sendGuess(); return; }
     if (act === 'wg-to-intro') { word.started = false; word.msg = ''; state.helpOpen = false; renderFeed(); return; }
-    if (act === 'wg-exit') { state.wordGame = false; state.choosing = false; state.helpOpen = false; renderFeed(); return; }
+    if (act === 'wg-exit') { state.wordGame = false; state.hub = true; state.helpOpen = false; renderFeed(); return; }
+    if (act === 'hub-exit') { state.hub = false; state.choosing = false; state.helpOpen = false; renderFeed(); return; }
+    if (act === 'open-word') { state.hub = false; state.wordGame = true; word.started = false; state.helpOpen = false; renderFeed(); return; }
+    if (act === 'open-five') { state.hub = false; state.fiveGame = true; state.helpOpen = false; if (!five.secret || five.done) fiveReset(); five.guesses.forEach(g => g.fresh = false); renderFeed(); return; }
+    if (act === 'five-exit' || act === 'five-close') { state.fiveGame = false; state.hub = true; state.helpOpen = false; renderFeed(); return; }
+    if (act === 'five-check') { fiveCheck(); return; }
     if (act === 'wg-start') { if (word.won || word.gaveUp) Object.assign(word, { guesses: [], last: null, msg: '', won: false, gaveUp: false }); word.started = true; renderFeed(); $('#wgInput')?.focus({ preventScroll: true }); return; }
     if (act === 'wg-giveup') { word.gaveUp = true; renderFeed(); return; }
     if (act === 'wg-again') { Object.assign(word, { guesses: [], last: null, msg: '', won: false, gaveUp: false }); renderFeed(); $('#wgInput')?.focus(); return; }
@@ -860,6 +1021,11 @@ Cílem hry je správně vyplnit všechna pole v co nejkratším čase, s co nejm
   });
   document.addEventListener('keydown', e => {
     if (e.key === 'Escape' && (state.helpOpen || state.restartTip)) { state.helpOpen = false; state.restartTip = false; renderFeed(); return; }
+    if (state.fiveGame && !e.target.matches('input') && !e.metaKey && !e.ctrlKey && !e.altKey) {
+      if (e.key === 'Enter') { e.preventDefault(); return fiveType('ENTER'); }
+      if (e.key === 'Backspace') { e.preventDefault(); return fiveType('DEL'); }
+      const L = plain5(e.key); if (e.key.length === 1 && /^[A-Z]$/.test(L)) { e.preventDefault(); return fiveType(L); }
+    }
     if (!state.playing || !game.cfg) return;
     if (e.target.matches('input')) return;
     const n = game.cfg.n;
