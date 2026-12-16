@@ -213,9 +213,9 @@
   .wg-pct{text-align:right;color:#666666;font-variant-numeric:tabular-nums}
   .wg-label{font-size:12px;font-weight:bold;white-space:nowrap}
   .wg-giveup{align-self:center;font:14px/20px Arial, sans-serif;color:#666666;text-decoration:underline}
-  .wg-done{display:flex;flex-direction:column;align-items:center;gap:16px;text-align:center}
+  .wg-done{display:flex;flex-direction:column;align-items:center;gap:24px;text-align:center;padding:16px 0 24px}
   .wg-done p{margin:0;font:16px/24px Arial, sans-serif;color:#111111}
-  .wg-done b{font-size:24px;letter-spacing:.06em;color:#00a201}
+  .wg-done b{font-size:24px;letter-spacing:.06em;color:#cc0000}
   /* ---------- rozcestník her ---------- */
   .hub{padding:32px 32px 40px;display:flex;flex-direction:column;gap:24px}
   .hub-head h3{margin:0;font:bold 24px/1.2 Arial, sans-serif;color:#111111}
@@ -564,12 +564,21 @@
     if (key in WORDGAME.scores) return { word: WORDGAME.display[key] || key, pct: WORDGAME.scores[key] };
     return { word: input, pct: 1 + (hash(plain(input)) % 18) };
   }
-  const heat = p => p >= 100 ? { label: 'Uhodnuto!', color: '#00a201' }
-    : p >= 80 ? { label: 'Hoří', color: '#cc0000' }
-    : p >= 60 ? { label: 'Přihořívá', color: '#cc0000' }
-    : p >= 40 ? { label: 'Vlažně', color: '#ffae00' }
-    : p >= 20 ? { label: 'Zima', color: '#3162af' }
-    : { label: 'Ledově', color: '#3162af' };
+  /* Barva pruhu: plynulý přechod mezi barvami palety LightRed
+     0 % special-blue #3162af → 30 % focus #7dbfff → 55 % secondary-1 #ffae00 → 100 % primary-1 #cc0000 */
+  const HEAT_STOPS = [[0, '#3162af'], [30, '#7dbfff'], [55, '#ffae00'], [100, '#cc0000']];
+  const heat = p => {
+    p = Math.max(0, Math.min(100, p));
+    for (let i = 1; i < HEAT_STOPS.length; i++) {
+      const [a, ca] = HEAT_STOPS[i - 1], [b, cb] = HEAT_STOPS[i];
+      if (p <= b) {
+        const t = (p - a) / (b - a), h = c => [1, 3, 5].map(j => parseInt(c.slice(j, j + 2), 16));
+        const A = h(ca), B = h(cb);
+        return { color: '#' + A.map((v, j) => Math.round(v + (B[j] - v) * t).toString(16).padStart(2, '0')).join('') };
+      }
+    }
+    return { color: '#cc0000' };
+  };
   function guessRow(g, isLast){
     const h = heat(g.pct);
     return `<li class="wg-row${isLast ? ' last' : ''}"><span class="wg-word">${esc(g.word)}</span>
