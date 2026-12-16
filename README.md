@@ -38,4 +38,4 @@ Stačí otevřít `index.html` v prohlížeči. Celý prototyp je jeden soubor b
 - Napojení na interní API feedu místo veřejných RSS (`FEEDS` / `loadArticles`).
 - Počty „Líbí se“ a „Komentáře“ jsou zástupné hodnoty.
 
-- Rozcestník her: Hledej slovo a Pět písmen (podle Figmy 5449:86912).
+- Rozcestník her: Hledej slovo a Wordle (podle Figmy 5449:86912).
