@@ -234,14 +234,14 @@
 
   /* ---------- Pět písmen (Figma 5449:86912; barvy z palety) ---------- */
   .five{padding:32px 32px 24px;display:flex;flex-direction:column;align-items:center;gap:20px}
-  .five-head{width:100%;max-width:272px}
+  .five-head{width:100%}
   .five-head .wg-count{margin-left:auto}
   .five-head h3{margin:0;font:bold 24px/1.2 Arial, sans-serif;color:#111111}
-  .fgrid{display:flex;flex-direction:column;gap:8px}
-  .frow{display:flex;gap:8px}
+  .fgrid{display:flex;flex-direction:column;gap:8px;width:100%}
+  .frow{display:flex;gap:8px;width:100%}
   .frow.shake{animation:fshake .4s ease}
   @keyframes fshake{20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}
-  .ft{width:48px;height:48px;border-radius:4px;background:rgba(0,0,0,.1);display:grid;place-items:center;font:bold 24px/1 Arial, sans-serif;color:#111111;text-transform:uppercase}
+  .ft{flex:1 1 0;min-width:0;aspect-ratio:1;border-radius:4px;background:rgba(0,0,0,.1);display:grid;place-items:center;font:bold 24px/1 Arial, sans-serif;color:#111111;text-transform:uppercase}
   .ft.active{box-shadow:inset 0 0 0 2px #111111}
   .ft.correct,.ft.present,.ft.absent{color:#ffffff}
   .ft.correct{background:#00a201}
@@ -249,7 +249,7 @@
   .ft.absent{background:#888888}
   .ft.flip{animation:fflip .45s ease both}
   @keyframes fflip{0%{transform:rotateX(0);background:rgba(0,0,0,.1);color:#111111}49%{transform:rotateX(90deg);background:rgba(0,0,0,.1);color:#111111}50%{transform:rotateX(90deg)}100%{transform:rotateX(0)}}
-  .fbtn{width:272px;height:48px;border-radius:24px}
+  .fbtn{width:100%;height:48px;border-radius:24px}
   .fbtn.invalid{font-style:italic;font-weight:normal;color:#666666}
   .fkb{display:flex;flex-direction:column;gap:5px;align-items:center;width:calc(100% + 16px);margin:0 -8px}
   .fkr{display:flex;gap:5px;justify-content:center;width:100%}
@@ -258,7 +258,7 @@
   .fk.correct{background:rgba(0,162,1,.12);border-color:#00a201;color:#00a201}
   .fk.present{background:rgba(255,174,0,.12);border-color:#ffae00;color:#ffae00}
   .fk.absent{background:rgba(0,0,0,.1);border-color:#666666;color:#666666}
-  .fdone{display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;width:272px}
+  .fdone{display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;width:100%}
   .fdone h4{margin:0;font:bold 24px/28px Arial, sans-serif;color:#111111}
   .fdone p{margin:0 0 15px;font:14px/21px Arial, sans-serif;color:#888888}
   /* stav po „Nechci dostávat hry“ (Figma 5425:72231): karta zůstává ve stejné výšce, obsah na středu */
