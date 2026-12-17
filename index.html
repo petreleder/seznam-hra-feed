@@ -653,9 +653,9 @@
   /* ================= Nastavení: jak často chodí hry do feedu ================= */
   const FREQS = {
     daily:  { label: 'Každý den', note: 'hry vám budou chodit každý den' },
-    three:  { label: '3× týdně', note: 'hry vám budou chodit 3× týdně' },
     two:    { label: '2× týdně', note: 'hry vám budou chodit 2× týdně' },
     weekly: { label: '1× týdně', note: 'hry vám budou chodit 1× týdně' },
+    never:  { label: 'Nikdy', note: 'hry vám nebudou chodit' },
   };
   function settingsBody(){
     const cur = state.freqDraft || store.get('freq', 'daily');
@@ -924,7 +924,7 @@ Cílem hry je správně vyplnit všechna pole v co nejkratším čase, s co nejm
       state.optoutHeight = $('#gameCard').offsetHeight;   // velikost karty zůstane stejná
       clearTimeout(noticeT); state.cardNotice = null; state.optedOut = true; renderFeed();
     }
-    if (act === 'undo-optout') { state.optedOut = false; renderFeed(); }
+    if (act === 'undo-optout') { state.optedOut = false; if (state.freqBeforeNever) { store.set('freq', state.freqBeforeNever); state.freqBeforeNever = null; } renderFeed(); }
     if (act === 'undo') { state.hidden = false; state.hiddenNotice = null; renderFeed(); }
     if (act === 'explore') { stopGame(true); state.hub = true; state.wordGame = false; state.fiveGame = false; state.choosing = false; renderFeed(); $('#gameCard')?.scrollIntoView({ block: 'start', behavior: 'smooth' }); return; }
     if (act === 'wg-submit') { sendGuess(); return; }
@@ -939,7 +939,14 @@ Cílem hry je správně vyplnit všechna pole v co nejkratším čase, s co nejm
     if (act === 'settings') { state.settings = true; state.freqDraft = store.get('freq', 'daily'); state.helpOpen = false; renderFeed(); return; }
     if (act === 'settings-exit') { state.settings = false; renderFeed(); return; }
     if (act === 'freq') { state.freqDraft = b.dataset.freq; renderFeed(); return; }
-    if (act === 'settings-save') { store.set('freq', state.freqDraft); state.settings = false; notify('Uloženo: ' + FREQS[state.freqDraft].note); return; }
+    if (act === 'settings-save') {
+      if (state.freqDraft === 'never') {   // „Nikdy“ = stejné jako „Nechci dostávat hry“, i s možností vrátit
+        state.freqBeforeNever = store.get('freq', 'daily'); store.set('freq', 'never');
+        state.optoutHeight = $('#gameCard').offsetHeight; stopGame(true);
+        state.settings = false; state.choosing = false; clearTimeout(noticeT); state.cardNotice = null; state.optedOut = true; renderFeed(); return;
+      }
+      store.set('freq', state.freqDraft); state.settings = false; notify('Uloženo: ' + FREQS[state.freqDraft].note); return;
+    }
     if (act === 'desc-more') { state.descMore = !state.descMore; renderFeed(); return; }
     if (act === 'wg-start') { if (word.won || word.gaveUp) Object.assign(word, { guesses: [], last: null, msg: '', won: false, gaveUp: false }); word.started = true; renderFeed(); $('#wgInput')?.focus({ preventScroll: true }); return; }
     if (act === 'wg-giveup') { word.gaveUp = true; renderFeed(); return; }
