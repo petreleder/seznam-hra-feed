@@ -897,6 +897,7 @@ Cílem hry je správně vyplnit všechna pole v co nejkratším čase, s co nejm
     if (act === 'five-exit' || act === 'five-close') { state.fiveGame = false; state.hub = true; state.helpOpen = false; renderFeed(); return; }
     if (act === 'five-check') { fiveCheck(); return; }
     if (act === 'debug-fill') { debugFill(); return; }
+    if (act === 'settings') { notify('Nastavení zatím není hotové'); return; }
     if (act === 'desc-more') { state.descMore = !state.descMore; renderFeed(); return; }
     if (act === 'wg-start') { if (word.won || word.gaveUp) Object.assign(word, { guesses: [], last: null, msg: '', won: false, gaveUp: false }); word.started = true; renderFeed(); $('#wgInput')?.focus({ preventScroll: true }); return; }
     if (act === 'wg-giveup') { word.gaveUp = true; renderFeed(); return; }
@@ -1046,7 +1047,7 @@ Cílem hry je správně vyplnit všechna pole v co nejkratším čase, s co nejm
         <div class="games${game.anim ? ' reload' : ''}" role="grid" aria-label="Sudoku ${n}×${n}" style="grid-template-columns:repeat(${n},1fr);grid-template-rows:repeat(${n},1fr)">${cells}${bars}</div>
       </div>
       ${game.won
-        ? `<div class="done"><p>Vyřešeno za ${fmtTime(game.secs)}.<br>Zítra vás čeká nové zadání.</p><a class="btn red" href="${LEADERBOARD_URL}" data-act="leaderboard">Zobrazit žebříček</a></div>`
+        ? `<div class="done"><p>Vyřešeno za ${fmtTime(game.secs)}.<br>Zítra vás čeká na Seznamu nové zadání.</p><button class="btn red" data-act="back-from-game">Zahrát jinou obtížnost</button><button class="explore" data-act="settings">Nastavení</button></div>`
         : `<div class="klavesnice">${rows.join('')}</div>`}`;
   }
 
