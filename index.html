@@ -228,6 +228,13 @@
   .hub{padding:32px 32px 40px;display:flex;flex-direction:column;gap:24px}
   .hub-head h3{margin:0;font:bold 24px/1.2 Arial, sans-serif;color:#111111}
   .hub-list{display:flex;flex-direction:column;gap:12px}
+  .settings-q{margin:0;font:16px/21px Arial, sans-serif;color:#666666}
+  .freq-list{display:flex;flex-direction:column;gap:8px}
+  .freq-opt{display:flex;align-items:center;justify-content:space-between;width:100%;height:48px;padding:0 16px 0 20px;border-radius:24px;border:1px solid rgba(0,0,0,.12);font:16px/20px Arial, sans-serif;color:#111111;text-align:left}
+  .freq-opt:hover{background:rgba(0,0,0,.06)}
+  .freq-opt[aria-checked="true"]{border-color:#111111;box-shadow:inset 0 0 0 1px #111111;background:rgba(0,0,0,.06);font-weight:bold}
+  .freq-dot{width:20px;height:20px;border-radius:50%;border:2px solid #aaaaaa;flex:none;box-sizing:border-box}
+  .freq-opt[aria-checked="true"] .freq-dot{border:6px solid #cc0000}
   .hub-item{display:flex;align-items:center;gap:14px;width:100%;padding:14px 16px;border-radius:16px;background:rgba(0,0,0,.06);text-align:left}
   .hub-item:hover{background:rgba(0,0,0,.1)}
   .hub-icon{display:flex;align-items:center;justify-content:center;width:64px;height:52px;flex:none}
@@ -643,6 +650,24 @@
     if (g.pct >= 100) word.won = true;
   }
 
+  /* ================= Nastavení: jak často chodí hry do feedu ================= */
+  const FREQS = {
+    daily:  { label: 'Každý den', note: 'hry vám budou chodit každý den' },
+    three:  { label: '3× týdně', note: 'hry vám budou chodit 3× týdně' },
+    two:    { label: '2× týdně', note: 'hry vám budou chodit 2× týdně' },
+    weekly: { label: '1× týdně', note: 'hry vám budou chodit 1× týdně' },
+  };
+  function settingsBody(){
+    const cur = state.freqDraft || store.get('freq', 'daily');
+    const opts = Object.entries(FREQS).map(([k, f]) => `<button class="freq-opt" role="radio" aria-checked="${cur === k}" data-act="freq" data-freq="${k}"><span>${f.label}</span><i class="freq-dot" aria-hidden="true"></i></button>`).join('');
+    return `<div class="hub settings">
+      <div class="play-head hub-head"><button class="btn-back" data-act="settings-exit" aria-label="Zpět" title="Zpět"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M6.52083 10.8333L10.6042 14.9167C10.7708 15.0833 10.8507 15.2778 10.8438 15.5C10.8368 15.7222 10.75 15.9167 10.5833 16.0833C10.4167 16.2361 10.2222 16.316 10 16.3229C9.77778 16.3299 9.58333 16.25 9.41667 16.0833L3.91667 10.5833C3.83333 10.5 3.77431 10.4097 3.73958 10.3125C3.70486 10.2153 3.6875 10.1111 3.6875 10C3.6875 9.88889 3.70486 9.78472 3.73958 9.6875C3.77431 9.59028 3.83333 9.5 3.91667 9.41667L9.41667 3.91667C9.56944 3.76389 9.76042 3.6875 9.98958 3.6875C10.2188 3.6875 10.4167 3.76389 10.5833 3.91667C10.75 4.08333 10.8333 4.28125 10.8333 4.51042C10.8333 4.73958 10.75 4.9375 10.5833 5.10417L6.52083 9.16667H15.8333C16.0694 9.16667 16.2674 9.24653 16.4271 9.40625C16.5868 9.56597 16.6667 9.76389 16.6667 10C16.6667 10.2361 16.5868 10.434 16.4271 10.5938C16.2674 10.7535 16.0694 10.8333 15.8333 10.8333H6.52083Z" fill="#111111"/></svg></button><h3>Nastavení</h3></div>
+      <p class="settings-q">Jak často vám mají chodit hry do feedu?</p>
+      <div class="freq-list" role="radiogroup" aria-label="Jak často">${opts}</div>
+      <button class="btn red" data-act="settings-save">Uložit</button>
+    </div>`;
+  }
+
   /* ================= Rozcestník her ================= */
   function hubBody(){
     const item = (act, name, desc, tiles) => `<button class="hub-item" data-act="${act}">
@@ -777,6 +802,7 @@ Cílem hry je správně vyplnit všechna pole v co nejkratším čase, s co nejm
     if (state.optedOut) return `<article class="vse optout" id="gameCard" style="height:${state.optoutHeight}px">${gameHeader(true)}${helpTip()}
       <div class="optout-body" role="status"><p>Rozumím, nebudete dostávat Seznam hry</p>
         <button class="btn-undo" data-act="undo-optout"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M6.75 16C6.54167 16 6.36458 15.9271 6.21875 15.7812C6.07292 15.6354 6 15.4583 6 15.25C6 15.0417 6.07292 14.8646 6.21875 14.7188C6.36458 14.5729 6.54167 14.5 6.75 14.5H12C12.6944 14.5 13.2847 14.2569 13.7708 13.7708C14.2569 13.2847 14.5 12.6944 14.5 12C14.5 11.3056 14.2569 10.7153 13.7708 10.2292C13.2847 9.74306 12.6944 9.5 12 9.5H6.875L8.27083 10.9167C8.42361 11.0694 8.5 11.2465 8.5 11.4479C8.5 11.6493 8.42361 11.8264 8.27083 11.9792C8.11806 12.1319 7.94444 12.2083 7.75 12.2083C7.55556 12.2083 7.38194 12.1319 7.22917 11.9792L4.52083 9.27083C4.45139 9.20139 4.39931 9.12153 4.36458 9.03125C4.32986 8.94097 4.3125 8.84722 4.3125 8.75C4.3125 8.65278 4.32986 8.55903 4.36458 8.46875C4.39931 8.37847 4.45139 8.29861 4.52083 8.22917L7.20833 5.54167C7.36111 5.38889 7.53819 5.3125 7.73958 5.3125C7.94097 5.3125 8.11806 5.38889 8.27083 5.54167C8.42361 5.69444 8.50347 5.86806 8.51042 6.0625C8.51736 6.25694 8.44444 6.43056 8.29167 6.58333L6.875 8H12C13.1111 8 14.0556 8.38889 14.8333 9.16667C15.6111 9.94444 16 10.8889 16 12C16 13.1111 15.6111 14.0556 14.8333 14.8333C14.0556 15.6111 13.1111 16 12 16H6.75Z" fill="#111111"/></svg>Vrátit zpět</button></div></article>`;
+    if (state.settings) return `<article class="vse" id="gameCard">${gameHeader(false)}${settingsBody()}</article>`;
     if (state.hub) return `<article class="vse" id="gameCard">${gameHeader(true)}${helpTip()}${hubBody()}</article>`;
     if (state.fiveGame) return `<article class="vse" id="gameCard">${gameHeader(true)}${helpTip()}${fiveBody()}</article>`;
     if (state.wordGame) return `<article class="vse" id="gameCard">${gameHeader(true)}${helpTip()}${wordGameBody()}</article>`;
@@ -873,7 +899,7 @@ Cílem hry je správně vyplnit všechna pole v co nejkratším čase, s co nejm
     if (act === 'try') { state.choosing = true; renderFeed(); return; }
     if (act === 'reset-card') {
       // klik na titulek „Seznam hry“ = úplný reset prototypu: obrazovka, odehrané hry i rozehrané slovní hry
-      stopGame(true); state.choosing = false; state.optedOut = false; state.wordGame = false; state.hub = false; state.fiveGame = false; state.variant = 'A';
+      stopGame(true); state.choosing = false; state.optedOut = false; state.wordGame = false; state.hub = false; state.fiveGame = false; state.settings = false; state.variant = 'A';
       state.diff = 'easy'; state.descMore = false; state.helpOpen = false;
       store.clear();
       Object.assign(word, { guesses: [], last: null, msg: '', won: false, gaveUp: false, started: false });
@@ -908,7 +934,10 @@ Cílem hry je správně vyplnit všechna pole v co nejkratším čase, s co nejm
     if (act === 'five-exit' || act === 'five-close') { state.fiveGame = false; state.hub = true; state.helpOpen = false; renderFeed(); return; }
     if (act === 'five-check') { fiveCheck(); return; }
     if (act === 'debug-fill') { debugFill(); return; }
-    if (act === 'settings') { notify('Nastavení zatím není hotové'); return; }
+    if (act === 'settings') { state.settings = true; state.freqDraft = store.get('freq', 'daily'); state.helpOpen = false; renderFeed(); return; }
+    if (act === 'settings-exit') { state.settings = false; renderFeed(); return; }
+    if (act === 'freq') { state.freqDraft = b.dataset.freq; renderFeed(); return; }
+    if (act === 'settings-save') { store.set('freq', state.freqDraft); state.settings = false; notify('Uloženo: ' + FREQS[state.freqDraft].note); return; }
     if (act === 'desc-more') { state.descMore = !state.descMore; renderFeed(); return; }
     if (act === 'wg-start') { if (word.won || word.gaveUp) Object.assign(word, { guesses: [], last: null, msg: '', won: false, gaveUp: false }); word.started = true; renderFeed(); $('#wgInput')?.focus({ preventScroll: true }); return; }
     if (act === 'wg-giveup') { word.gaveUp = true; renderFeed(); return; }
@@ -1059,7 +1088,7 @@ Cílem hry je správně vyplnit všechna pole v co nejkratším čase, s co nejm
         <div class="games${game.anim ? ' reload' : ''}" role="grid" aria-label="Sudoku ${n}×${n}" style="grid-template-columns:repeat(${n},1fr);grid-template-rows:repeat(${n},1fr)">${cells}${bars}${game.won ? `<div class="won-overlay" role="status"><span>Gratulujeme,<br>vyřešil jste za <span class="nowrap">${wonTime(game.secs)}</span></span></div>` : ''}</div>
       </div>
       ${game.won
-        ? `<div class="done"><p>Zítra vás čeká na Seznamu nové zadání. <button class="link-u" data-act="settings">Nastavení</button></p><button class="btn red" data-act="back-from-game">Zahrát jinou obtížnost</button></div>`
+        ? `<div class="done"><p>Zítra vás čeká na Seznamu nové zadání. <button class="link-u" data-act="settings">Nastavit</button></p><button class="btn red" data-act="back-from-game">Zahrát jinou obtížnost</button></div>`
         : `<div class="klavesnice">${rows.join('')}</div>`}`;
   }
 
