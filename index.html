@@ -793,11 +793,13 @@ Cílem hry je správně vyplnit všechna pole v co nejkratším čase, s co nejm
       </div>
     </article>`;
     return `
-    <article class="vse" id="gameCard">${gameHeader(true)}${cn}${helpTip()}
+    <article class="vse" id="gameCard">${gameHeader(false)}${cn}
       <div class="game-body${state.choosing ? ' has-back' : ''}">
         <div class="intro">
           ${state.choosing ? heroBack : hero}
-          <p class="gdesc">Zjednodušená verze klasického sudoku. Zvolte si obtížnost a užijte si hru. <button data-act="help">Více</button></p>
+          <p class="gdesc">Zjednodušená verze klasického sudoku. Zvolte si obtížnost a užijte si hru.${state.descMore
+            ? ` Cílem této logické hry je vyplnit herní pole čísly 1 až 6 tak, aby se žádné číslo neopakovalo v žádném řádku, v žádném sloupci ani v žádné vyznačené oblasti 2 × 3. Některá čísla jsou už předem doplněná a nelze je změnit. Každé číslo 1 až 6 se tedy musí v každém řádku, sloupci i oblasti objevit právě jednou. Cílem hry je správně vyplnit všechna pole v co nejkratším čase, s co nejmenším počtem chyb a co nejmenším využitím nápověd. <button data-act="desc-more" aria-expanded="true">Méně</button>`
+            : ` <button data-act="desc-more" aria-expanded="false">Více</button>`}</p>
         </div>
         <div class="actions">
           ${playedNote}
@@ -870,7 +872,7 @@ Cílem hry je správně vyplnit všechna pole v co nejkratším čase, s co nejm
     }
     if (act === 'play') startGame(state.diff);
     if (act === 'close-game') stopGame();
-    if (act === 'back-to-a') { state.choosing = false; state.helpOpen = false; renderFeed(); return; }
+    if (act === 'back-to-a') { state.choosing = false; state.helpOpen = false; state.descMore = false; renderFeed(); return; }
     // šipka zpět v rozehrané hře: zastaví hru a vrátí o krok zpět (výběr obtížnosti / úvod varianty B)
     if (act === 'back-from-game') { stopGame(true); state.restartTip = false; state.choosing = state.variant === 'A'; renderFeed(); return; }
     if (act === 'restart') {
@@ -895,6 +897,7 @@ Cílem hry je správně vyplnit všechna pole v co nejkratším čase, s co nejm
     if (act === 'five-exit' || act === 'five-close') { state.fiveGame = false; state.hub = true; state.helpOpen = false; renderFeed(); return; }
     if (act === 'five-check') { fiveCheck(); return; }
     if (act === 'debug-fill') { debugFill(); return; }
+    if (act === 'desc-more') { state.descMore = !state.descMore; renderFeed(); return; }
     if (act === 'wg-start') { if (word.won || word.gaveUp) Object.assign(word, { guesses: [], last: null, msg: '', won: false, gaveUp: false }); word.started = true; renderFeed(); $('#wgInput')?.focus({ preventScroll: true }); return; }
     if (act === 'wg-giveup') { word.gaveUp = true; renderFeed(); return; }
     if (act === 'wg-again') { Object.assign(word, { guesses: [], last: null, msg: '', won: false, gaveUp: false }); renderFeed(); $('#wgInput')?.focus(); return; }
