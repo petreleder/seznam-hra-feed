@@ -101,6 +101,7 @@
   .hero h3{margin:0;flex:1;font:bold 24px/28px Arial, sans-serif;color:#111111}
   .hero svg{flex:none}
   .gdesc{margin:0;font:16px/21px Arial, sans-serif;color:var(--muted)}
+  .gdesc-more{display:block;margin-top:12px}
   .gdesc button{color:#111111;font:16px/21px Arial, sans-serif}
   .actions{display:flex;flex-direction:column;gap:12px}
   .obtiznost{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
@@ -804,7 +805,7 @@ Cílem hry je správně vyplnit všechna pole v co nejkratším čase, s co nejm
         <div class="intro">
           ${state.choosing ? heroBack : hero}
           <p class="gdesc">Zjednodušená verze klasického sudoku. Zvolte si obtížnost a užijte si hru.${state.descMore
-            ? ` Cílem této logické hry je vyplnit herní pole čísly 1 až 6 tak, aby se žádné číslo neopakovalo v žádném řádku, v žádném sloupci ani v žádné vyznačené oblasti 2 × 3. Některá čísla jsou už předem doplněná a nelze je změnit. Každé číslo 1 až 6 se tedy musí v každém řádku, sloupci i oblasti objevit právě jednou. Cílem hry je správně vyplnit všechna pole v co nejkratším čase, s co nejmenším počtem chyb a co nejmenším využitím nápověd. <button data-act="desc-more" aria-expanded="true">Méně</button>`
+            ? `<span class="gdesc-more">Cílem této logické hry je vyplnit herní pole čísly 1 až 6 tak, aby se žádné číslo neopakovalo v žádném řádku, v žádném sloupci ani v žádné vyznačené oblasti 2&nbsp;×&nbsp;3. Některá čísla jsou už předem doplněná a nelze je změnit. Každé číslo 1 až 6 se tedy musí v každém řádku, sloupci i oblasti objevit právě jednou. Cílem hry je správně vyplnit všechna pole v co nejkratším čase, s co nejmenším počtem chyb a co nejmenším využitím nápověd. <button data-act="desc-more" aria-expanded="true">Méně</button></span>`
             : ` <button data-act="desc-more" aria-expanded="false">Více</button>`}</p>
         </div>
         <div class="actions">
