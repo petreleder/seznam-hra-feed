@@ -820,7 +820,9 @@ Cílem hry je správně vyplnit všechna pole v co nejkratším čase, s co nejm
         ${hero}
         <div class="actions">
           <button class="btn red" data-act="try">${store.get('tried', false) ? 'Zahrát hru' : 'Vyzkoušet hru'}</button>
-          <button class="btn grey" data-act="optout">Nechci dostávat hry</button>
+          ${store.get('tried', false)
+            ? '<button class="btn grey" data-act="settings">Nastavit</button>'
+            : '<button class="btn grey" data-act="optout">Nechci dostávat hry</button>'}
           <button class="explore" data-act="explore">Prozkoumat jiné hry</button>
         </div>
       </div>
