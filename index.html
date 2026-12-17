@@ -105,6 +105,7 @@
   .actions{display:flex;flex-direction:column;gap:12px}
   .obtiznost{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
   .obtiznost button{flex:1 1 0;min-width:0;height:40px;padding:0 8px;border-radius:20px;border:1px solid rgba(0,0,0,.12);font:14px/20px Arial, sans-serif;color:#111111;display:flex;align-items:center;justify-content:center;text-align:center;white-space:nowrap}
+  .obtiznost .diff-check{margin-left:4px;flex:none}
   .obtiznost button[aria-pressed="true"]{border-color:#111111;box-shadow:inset 0 0 0 1px #111111;background:rgba(0,0,0,.06);font-weight:bold}
   .btn{height:56px;padding:0 20px;border-radius:32px;font:bold 16px/20px Arial, sans-serif;width:100%;display:flex;align-items:center;justify-content:center;text-align:center}
   .btn.red{background:rgba(204,0,0,.10);color:var(--red)}
@@ -775,17 +776,17 @@ Cílem hry je správně vyplnit všechna pole v co nejkratším čase, s co nejm
     if (state.wordGame) return `<article class="vse" id="gameCard">${gameHeader(true)}${helpTip()}${wordGameBody()}</article>`;
     const cn = state.cardNotice ? `<div class="notice-wrap in-card" role="status"><div class="notice"><span>${esc(state.cardNotice)}</span></div></div>` : '';
     if (state.playing) return `<article class="vse" id="gameCard">${gameHeader(false, '#888888', true)}${cn}${restartTip()}<div class="play" id="play"></div></article>`;
-    const played = store.get('played:' + todayKey(), null);
-    const diffBtns = Object.entries(DIFFS).map(([k, d]) => `<button data-diff="${k}" aria-pressed="${state.diff === k}">${d.label}</button>`).join('');
+    const playedDiff = k => !!store.get('played:' + todayKey() + ':' + k, null);
+    const played = playedDiff(state.diff);
+    const CHECK = '<svg class="diff-check" width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true"><path d="M2.5 6.2 5 8.6l4.5-5" stroke="#00a201" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+    const diffBtns = Object.entries(DIFFS).map(([k, d]) => `<button data-diff="${k}" aria-pressed="${state.diff === k}"${playedDiff(k) ? ' aria-label="' + d.label + ', odehráno"' : ''}>${d.label}${playedDiff(k) ? CHECK : ''}</button>`).join('');
     const hero = `<div class="hero"><h3>Mini Sudoku<br>na dnešní den</h3>${illu()}</div>`;
     const heroBack = `<div class="hero hero-back"><div class="hero-col"><button class="btn-back" data-act="back-to-a" aria-label="Zpět" title="Zpět"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M6.52083 10.8333L10.6042 14.9167C10.7708 15.0833 10.8507 15.2778 10.8438 15.5C10.8368 15.7222 10.75 15.9167 10.5833 16.0833C10.4167 16.2361 10.2222 16.316 10 16.3229C9.77778 16.3299 9.58333 16.25 9.41667 16.0833L3.91667 10.5833C3.83333 10.5 3.77431 10.4097 3.73958 10.3125C3.70486 10.2153 3.6875 10.1111 3.6875 10C3.6875 9.88889 3.70486 9.78472 3.73958 9.6875C3.77431 9.59028 3.83333 9.5 3.91667 9.41667L9.41667 3.91667C9.56944 3.76389 9.76042 3.6875 9.98958 3.6875C10.2188 3.6875 10.4167 3.76389 10.5833 3.91667C10.75 4.08333 10.8333 4.28125 10.8333 4.51042C10.8333 4.73958 10.75 4.9375 10.5833 5.10417L6.52083 9.16667H15.8333C16.0694 9.16667 16.2674 9.24653 16.4271 9.40625C16.5868 9.56597 16.6667 9.76389 16.6667 10C16.6667 10.2361 16.5868 10.434 16.4271 10.5938C16.2674 10.7535 16.0694 10.8333 15.8333 10.8333H6.52083Z" fill="#111111"/></svg></button><h3>Mini Sudoku<br>na dnešní den</h3></div>${illu()}</div>`;
-    const playedNote = played ? `<div class="played">Dnešní hru máš za sebou za ${fmtTime(played.secs)}</div>` : '';
     if (state.variant === 'A' && !state.choosing) return `
     <article class="vse" id="gameCard">${gameHeader(false)}${cn}
       <div class="game-body">
         ${hero}
         <div class="actions">
-          ${playedNote}
           <button class="btn red" data-act="try">Vyzkoušet hru</button>
           <button class="btn grey" data-act="optout">Nechci dostávat hry</button>
           <button class="explore" data-act="explore">Prozkoumat jiné hry</button>
@@ -802,7 +803,6 @@ Cílem hry je správně vyplnit všechna pole v co nejkratším čase, s co nejm
             : ` <button data-act="desc-more" aria-expanded="false">Více</button>`}</p>
         </div>
         <div class="actions">
-          ${playedNote}
           <div class="obtiznost" role="group" aria-label="Obtížnost">${diffBtns}</div>
           <button class="btn red" data-act="play">${played ? 'Hrát znovu' : 'Spustit dnešní hru'}</button>
         </div>
@@ -1056,7 +1056,7 @@ Cílem hry je správně vyplnit všechna pole v co nejkratším čase, s co nejm
     game.cur = game.sol.map(row => [...row]);
     game.won = true; clearInterval(game.tick);
     game.secs = Math.floor((Date.now() - game.t0) / 1000);
-    store.set('played:' + todayKey(), { diff: game.diff, secs: game.secs });
+    store.set('played:' + todayKey() + ':' + game.diff, { secs: game.secs });
     drawGame();
   }
   function setValue(v){
@@ -1066,7 +1066,7 @@ Cílem hry je správně vyplnit všechna pole v co nejkratším čase, s co nejm
     if (game.cur.every((row, i) => row.every((x, j) => x === game.sol[i][j]))) {
       game.won = true; clearInterval(game.tick);
       game.secs = Math.floor((Date.now() - game.t0) / 1000);
-      store.set('played:' + todayKey(), { diff: game.diff, secs: game.secs });
+      store.set('played:' + todayKey() + ':' + game.diff, { secs: game.secs });
     }
     drawGame();
   }
