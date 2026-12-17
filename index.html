@@ -200,6 +200,8 @@
   /* malé kulaté tlačítko s šipkou uvnitř pole (background-p2, šipka primary-1) */
   .wg-go{position:absolute;right:6px;top:6px;width:36px;height:36px;border-radius:50%;background:rgba(204,0,0,.10);display:grid;place-items:center}
   .wg-go:hover{background:rgba(204,0,0,.16)}
+  .wg-go{transition:opacity .15s, transform .15s}
+  #wgInput:placeholder-shown ~ .wg-go{opacity:0;transform:scale(.6);pointer-events:none}
   .wg-msg{margin:-4px 0 0;font:14px/20px Arial, sans-serif;color:#cc0000}
   .wg-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
   /* seznam tipů má strop 400 px, dál se posouvá uvnitř karty */
