@@ -228,6 +228,10 @@
   .hub{padding:32px 32px 40px;display:flex;flex-direction:column;gap:24px}
   .hub-head h3{margin:0;font:bold 24px/1.2 Arial, sans-serif;color:#111111}
   .hub-list{display:flex;flex-direction:column;gap:12px}
+  .actions,.done{position:relative}
+  .save-toast{position:absolute;z-index:6;left:-6px;right:-6px;top:-24px;min-height:58px;padding:12px;border-radius:16px;background:rgba(17,17,17,.8);color:#ffffff;font:15px/20px Arial, sans-serif;display:grid;place-items:center;text-align:center;animation:toastIn .2s ease both}
+  .done .save-toast{top:-8px}
+  @keyframes toastIn{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
   .settings-q{margin:0;font:16px/21px Arial, sans-serif;color:#666666}
   .freq-list{display:flex;flex-direction:column;gap:8px}
   .freq-opt{display:flex;align-items:center;justify-content:space-between;width:100%;height:48px;padding:0 16px 0 20px;border-radius:24px;border:1px solid rgba(0,0,0,.12);font:16px/20px Arial, sans-serif;color:#111111;text-align:left}
@@ -657,6 +661,13 @@
     weekly: { label: '1× týdně', note: 'hry vám budou chodit 1× týdně' },
     never:  { label: 'Nikdy', note: 'hry vám nebudou chodit' },
   };
+  /* Potvrzení uložení: tmavý obdélník přes blok s tlačítky, sám zmizí */
+  let saveToastT;
+  function saveToast(){ return state.saveToast ? `<div class="save-toast" role="status">${esc(state.saveToast)}</div>` : ''; }
+  function showSaveToast(text){
+    state.saveToast = text; renderFeed();
+    clearTimeout(saveToastT); saveToastT = setTimeout(() => { state.saveToast = null; renderFeed(); }, 3000);
+  }
   function settingsBody(){
     const cur = state.freqDraft || store.get('freq', 'daily');
     const opts = Object.entries(FREQS).map(([k, f]) => `<button class="freq-opt" role="radio" aria-checked="${cur === k}" data-act="freq" data-freq="${k}"><span>${f.label}</span><i class="freq-dot" aria-hidden="true"></i></button>`).join('');
@@ -818,7 +829,7 @@ Cílem hry je správně vyplnit všechna pole v co nejkratším čase, s co nejm
     <article class="vse" id="gameCard">${gameHeader(false)}${cn}
       <div class="game-body">
         ${hero}
-        <div class="actions">
+        <div class="actions">${saveToast()}
           <button class="btn red" data-act="try">${store.get('tried', false) ? 'Zahrát hru' : 'Vyzkoušet hru'}</button>
           ${store.get('tried', false)
             ? '<button class="btn grey" data-act="settings">Nastavit</button>'
@@ -945,7 +956,7 @@ Cílem hry je správně vyplnit všechna pole v co nejkratším čase, s co nejm
         state.optoutHeight = $('#gameCard').offsetHeight; stopGame(true);
         state.settings = false; state.choosing = false; clearTimeout(noticeT); state.cardNotice = null; state.optedOut = true; renderFeed(); return;
       }
-      store.set('freq', state.freqDraft); state.settings = false; notify('Uloženo: ' + FREQS[state.freqDraft].note); return;
+      store.set('freq', state.freqDraft); state.settings = false; showSaveToast('Uloženo. ' + FREQS[state.freqDraft].note[0].toUpperCase() + FREQS[state.freqDraft].note.slice(1)); return;
     }
     if (act === 'desc-more') { state.descMore = !state.descMore; renderFeed(); return; }
     if (act === 'wg-start') { if (word.won || word.gaveUp) Object.assign(word, { guesses: [], last: null, msg: '', won: false, gaveUp: false }); word.started = true; renderFeed(); $('#wgInput')?.focus({ preventScroll: true }); return; }
@@ -1097,7 +1108,7 @@ Cílem hry je správně vyplnit všechna pole v co nejkratším čase, s co nejm
         <div class="games${game.anim ? ' reload' : ''}" role="grid" aria-label="Sudoku ${n}×${n}" style="grid-template-columns:repeat(${n},1fr);grid-template-rows:repeat(${n},1fr)">${cells}${bars}${game.won ? `<div class="won-overlay" role="status"><span>Gratulujeme,<br>vyřešil jste za <span class="nowrap">${wonTime(game.secs)}</span></span></div>` : ''}</div>
       </div>
       ${game.won
-        ? `<div class="done"><p>Zítra vás čeká na Seznamu nové zadání. <button class="link-u" data-act="settings">Nastavit</button></p><button class="btn red" data-act="back-from-game">Zahrát jinou obtížnost</button></div>`
+        ? `<div class="done">${saveToast()}<p>Zítra vás čeká na Seznamu nové zadání. <button class="link-u" data-act="settings">Nastavit</button></p><button class="btn red" data-act="back-from-game">Zahrát jinou obtížnost</button></div>`
         : `<div class="klavesnice">${rows.join('')}</div>`}`;
   }
 
