@@ -161,6 +161,10 @@
   .key:disabled{opacity:.4;cursor:default}
   .done{display:flex;flex-direction:column;align-items:center;gap:12px;width:100%}
   button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid #7dbfff;outline-offset:2px}
+  .won-overlay{position:absolute;inset:0;z-index:5;display:grid;place-items:center;padding:24px;background:rgba(17,17,17,.72);color:#ffffff;text-align:center;font:bold 22px/28px Arial, sans-serif;animation:wonIn .4s ease .6s both}
+  @keyframes wonIn{from{opacity:0}to{opacity:1}}
+  .link-u{font:inherit;color:inherit;text-decoration:underline;text-underline-offset:3px;padding:0}
+  .link-u:hover{color:#666666}
   .done p{margin:0;font:bold 16px/21px Arial, sans-serif;color:var(--game-ink);text-align:center}
 
   /* ---------- oznámení na místě hry (místo toastu) ----------
@@ -1044,10 +1048,10 @@ Cílem hry je správně vyplnit všechna pole v co nejkratším čase, s co nejm
           <h3>Mini Sudoku</h3>
           <div class="timer" id="timer" data-act="debug-fill">${fmtTime(game.secs)}</div>
         </div>
-        <div class="games${game.anim ? ' reload' : ''}" role="grid" aria-label="Sudoku ${n}×${n}" style="grid-template-columns:repeat(${n},1fr);grid-template-rows:repeat(${n},1fr)">${cells}${bars}</div>
+        <div class="games${game.anim ? ' reload' : ''}" role="grid" aria-label="Sudoku ${n}×${n}" style="grid-template-columns:repeat(${n},1fr);grid-template-rows:repeat(${n},1fr)">${cells}${bars}${game.won ? `<div class="won-overlay" role="status"><span>Gratulujeme,<br>vyřešil jste za ${wonTime(game.secs)}</span></div>` : ''}</div>
       </div>
       ${game.won
-        ? `<div class="done"><p>Vyřešeno za ${fmtTime(game.secs)}.<br>Zítra vás čeká na Seznamu nové zadání.</p><button class="btn red" data-act="back-from-game">Zahrát jinou obtížnost</button><button class="explore" data-act="settings">Nastavení</button></div>`
+        ? `<div class="done"><p>Zítra vás čeká na Seznamu nové zadání. <button class="link-u" data-act="settings">Nastavení</button></p><button class="btn red" data-act="back-from-game">Zahrát jinou obtížnost</button></div>`
         : `<div class="klavesnice">${rows.join('')}</div>`}`;
   }
 
@@ -1059,6 +1063,12 @@ Cílem hry je správně vyplnit všechna pole v co nejkratším čase, s co nejm
     game.secs = Math.floor((Date.now() - game.t0) / 1000);
     store.set('played:' + todayKey() + ':' + game.diff, { secs: game.secs });
     drawGame();
+  }
+  /* Čas pro gratulaci: do minuty slovy (20 sekund), jinak m:ss nebo h:mm:ss */
+  function wonTime(secs){
+    if (secs < 60) return `${secs} ${secs === 1 ? 'sekundu' : secs >= 2 && secs <= 4 ? 'sekundy' : 'sekund'}`;
+    const h = Math.floor(secs / 3600), m = Math.floor(secs % 3600 / 60), sec = String(secs % 60).padStart(2, '0');
+    return h ? `${h}:${String(m).padStart(2, '0')}:${sec}` : `${m}:${sec}`;
   }
   function setValue(v){
     if (!state.playing || game.won || !game.sel) return;
