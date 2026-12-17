@@ -420,6 +420,7 @@
   const store = {
     get(k, f){ try { const v = localStorage.getItem('szhra:' + k); return v == null ? f : JSON.parse(v); } catch { return f; } },
     set(k, v){ try { localStorage.setItem('szhra:' + k, JSON.stringify(v)); } catch {} },
+    clear(){ try { Object.keys(localStorage).filter(k => k.startsWith('szhra:')).forEach(k => localStorage.removeItem(k)); } catch {} },
   };
 
   /* ================= RSS (rss2json → allorigins → ukázková data) ================= */
@@ -791,7 +792,7 @@ Cílem hry je správně vyplnit všechna pole v co nejkratším čase, s co nejm
       <div class="game-body">
         ${hero}
         <div class="actions">
-          <button class="btn red" data-act="try">Vyzkoušet hru</button>
+          <button class="btn red" data-act="try">${store.get('tried', false) ? 'Zahrát hru' : 'Vyzkoušet hru'}</button>
           <button class="btn grey" data-act="optout">Nechci dostávat hry</button>
           <button class="explore" data-act="explore">Prozkoumat jiné hry</button>
         </div>
@@ -870,7 +871,12 @@ Cílem hry je správně vyplnit všechna pole v co nejkratším čase, s co nejm
     const act = b.dataset.act;
     if (act === 'try') { state.choosing = true; renderFeed(); return; }
     if (act === 'reset-card') {
+      // klik na titulek „Seznam hry“ = úplný reset prototypu: obrazovka, odehrané hry i rozehrané slovní hry
       stopGame(true); state.choosing = false; state.optedOut = false; state.wordGame = false; state.hub = false; state.fiveGame = false; state.variant = 'A';
+      state.diff = 'easy'; state.descMore = false; state.helpOpen = false;
+      store.clear();
+      Object.assign(word, { guesses: [], last: null, msg: '', won: false, gaveUp: false, started: false });
+      fiveReset();
       document.querySelectorAll('#variantSeg button').forEach(x => x.setAttribute('aria-pressed', x.dataset.v === 'A'));
       renderFeed(); return;
     }
@@ -991,6 +997,7 @@ Cílem hry je správně vyplnit všechna pole v co nejkratším čase, s co nejm
     const { cfg, sol, puz } = makePuzzle(diffKey);
     const first = puz.flat().findIndex(v => !v);
     Object.assign(game, { diff: diffKey, cfg, sol, puz, cur: puz.map(r => r.slice()), sel: first >= 0 ? [Math.floor(first / cfg.n), first % cfg.n] : null, won: false, secs: 0, t0: Date.now() });
+    store.set('tried', true);
     state.playing = true; renderFeed();
     $('#gameCard')?.scrollIntoView({ block: 'start', behavior: 'smooth' });
     clearInterval(game.tick);
