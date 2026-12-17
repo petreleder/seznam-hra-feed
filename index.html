@@ -218,8 +218,6 @@
   .wg-done{display:flex;flex-direction:column;align-items:center;gap:24px;text-align:center;padding:16px 0 24px}
   .wg-done p{margin:0;font:16px/24px Arial, sans-serif;color:#111111}
   .wg-done b{font-size:24px;letter-spacing:.06em;color:#cc0000}
-  .debug-fill{margin-top:4px;font:12px/16px Arial, sans-serif;color:#aaaaaa;text-decoration:underline;text-underline-offset:2px}
-  .debug-fill:hover{color:#666666}
   /* ---------- rozcestník her ---------- */
   .hub{padding:32px 32px 40px;display:flex;flex-direction:column;gap:24px}
   .hub-head h3{margin:0;font:bold 24px/1.2 Arial, sans-serif;color:#111111}
@@ -1040,13 +1038,13 @@ Cílem hry je správně vyplnit všechna pole v co nejkratším čase, s co nejm
         <div class="play-head">
           <button class="btn-back" data-act="back-from-game" aria-label="Zpět" title="Zpět"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M6.52083 10.8333L10.6042 14.9167C10.7708 15.0833 10.8507 15.2778 10.8438 15.5C10.8368 15.7222 10.75 15.9167 10.5833 16.0833C10.4167 16.2361 10.2222 16.316 10 16.3229C9.77778 16.3299 9.58333 16.25 9.41667 16.0833L3.91667 10.5833C3.83333 10.5 3.77431 10.4097 3.73958 10.3125C3.70486 10.2153 3.6875 10.1111 3.6875 10C3.6875 9.88889 3.70486 9.78472 3.73958 9.6875C3.77431 9.59028 3.83333 9.5 3.91667 9.41667L9.41667 3.91667C9.56944 3.76389 9.76042 3.6875 9.98958 3.6875C10.2188 3.6875 10.4167 3.76389 10.5833 3.91667C10.75 4.08333 10.8333 4.28125 10.8333 4.51042C10.8333 4.73958 10.75 4.9375 10.5833 5.10417L6.52083 9.16667H15.8333C16.0694 9.16667 16.2674 9.24653 16.4271 9.40625C16.5868 9.56597 16.6667 9.76389 16.6667 10C16.6667 10.2361 16.5868 10.434 16.4271 10.5938C16.2674 10.7535 16.0694 10.8333 15.8333 10.8333H6.52083Z" fill="#111111"/></svg></button>
           <h3>Mini Sudoku</h3>
-          <div class="timer" id="timer">${fmtTime(game.secs)}</div>
+          <div class="timer" id="timer" data-act="debug-fill">${fmtTime(game.secs)}</div>
         </div>
         <div class="games${game.anim ? ' reload' : ''}" role="grid" aria-label="Sudoku ${n}×${n}" style="grid-template-columns:repeat(${n},1fr);grid-template-rows:repeat(${n},1fr)">${cells}${bars}</div>
       </div>
       ${game.won
         ? `<div class="done"><p>Vyřešeno za ${fmtTime(game.secs)}.<br>Zítra vás čeká nové zadání.</p><a class="btn red" href="${LEADERBOARD_URL}" data-act="leaderboard">Zobrazit žebříček</a></div>`
-        : `<div class="klavesnice">${rows.join('')}</div><button class="debug-fill" data-act="debug-fill">Ladění: vyplnit správně</button>`}`;
+        : `<div class="klavesnice">${rows.join('')}</div>`}`;
   }
 
   /* Jen pro ladění prototypu: doplní řešení a ukáže obrazovku po dohrání */
