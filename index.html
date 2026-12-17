@@ -218,6 +218,8 @@
   .wg-done{display:flex;flex-direction:column;align-items:center;gap:24px;text-align:center;padding:16px 0 24px}
   .wg-done p{margin:0;font:16px/24px Arial, sans-serif;color:#111111}
   .wg-done b{font-size:24px;letter-spacing:.06em;color:#cc0000}
+  .debug-fill{margin-top:4px;font:12px/16px Arial, sans-serif;color:#aaaaaa;text-decoration:underline;text-underline-offset:2px}
+  .debug-fill:hover{color:#666666}
   /* ---------- rozcestník her ---------- */
   .hub{padding:32px 32px 40px;display:flex;flex-direction:column;gap:24px}
   .hub-head h3{margin:0;font:bold 24px/1.2 Arial, sans-serif;color:#111111}
@@ -894,6 +896,7 @@ Cílem hry je správně vyplnit všechna pole v co nejkratším čase, s co nejm
     if (act === 'open-five') { state.hub = false; state.fiveGame = true; state.helpOpen = false; if (!five.secret || five.done) fiveReset(); five.guesses.forEach(g => g.fresh = false); renderFeed(); return; }
     if (act === 'five-exit' || act === 'five-close') { state.fiveGame = false; state.hub = true; state.helpOpen = false; renderFeed(); return; }
     if (act === 'five-check') { fiveCheck(); return; }
+    if (act === 'debug-fill') { debugFill(); return; }
     if (act === 'wg-start') { if (word.won || word.gaveUp) Object.assign(word, { guesses: [], last: null, msg: '', won: false, gaveUp: false }); word.started = true; renderFeed(); $('#wgInput')?.focus({ preventScroll: true }); return; }
     if (act === 'wg-giveup') { word.gaveUp = true; renderFeed(); return; }
     if (act === 'wg-again') { Object.assign(word, { guesses: [], last: null, msg: '', won: false, gaveUp: false }); renderFeed(); $('#wgInput')?.focus(); return; }
@@ -1043,9 +1046,18 @@ Cílem hry je správně vyplnit všechna pole v co nejkratším čase, s co nejm
       </div>
       ${game.won
         ? `<div class="done"><p>Vyřešeno za ${fmtTime(game.secs)}.<br>Zítra vás čeká nové zadání.</p><a class="btn red" href="${LEADERBOARD_URL}" data-act="leaderboard">Zobrazit žebříček</a></div>`
-        : `<div class="klavesnice">${rows.join('')}</div>`}`;
+        : `<div class="klavesnice">${rows.join('')}</div><button class="debug-fill" data-act="debug-fill">Ladění: vyplnit správně</button>`}`;
   }
 
+  /* Jen pro ladění prototypu: doplní řešení a ukáže obrazovku po dohrání */
+  function debugFill(){
+    if (!state.playing || game.won) return;
+    game.cur = game.sol.map(row => [...row]);
+    game.won = true; clearInterval(game.tick);
+    game.secs = Math.floor((Date.now() - game.t0) / 1000);
+    store.set('played:' + todayKey(), { diff: game.diff, secs: game.secs });
+    drawGame();
+  }
   function setValue(v){
     if (!state.playing || game.won || !game.sel) return;
     const [r, c] = game.sel; if (game.puz[r][c]) return;
