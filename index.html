@@ -229,9 +229,9 @@
   .hub-head h3{margin:0;font:bold 24px/1.2 Arial, sans-serif;color:#111111}
   .hub-list{display:flex;flex-direction:column;gap:12px}
   .actions,.done{position:relative}
-  .save-toast{position:absolute;z-index:6;left:-6px;right:-6px;top:-24px;min-height:58px;padding:12px;border-radius:16px;background:rgba(17,17,17,.8);color:#ffffff;font:15px/20px Arial, sans-serif;display:grid;place-items:center;text-align:center;animation:toastIn .2s ease both}
+  .save-toast{position:absolute;z-index:6;left:0;right:0;margin:0 auto;width:max-content;max-width:100%;top:-24px;padding:12px 24px;border-radius:16px;background:rgba(17,17,17,.8);color:#ffffff;font:15px/20px Arial, sans-serif;display:grid;place-items:center;text-align:center;animation:toastIn .2s ease both}
   .grid-toast{position:absolute;inset:0 -6px;z-index:6;display:grid;place-items:center;pointer-events:none}
-  .grid-toast .save-toast{position:static;width:100%}
+  .grid-toast .save-toast{position:static}
   @keyframes toastIn{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
   .settings-q{margin:0;font:16px/21px Arial, sans-serif;color:#666666}
   .freq-list{display:flex;flex-direction:column;gap:8px}
@@ -664,7 +664,7 @@
   };
   /* Potvrzení uložení: tmavý obdélník přes blok s tlačítky, sám zmizí */
   let saveToastT;
-  function saveToast(){ return state.saveToast ? `<div class="save-toast" role="status">${esc(state.saveToast)}</div>` : ''; }
+  function saveToast(){ return state.saveToast ? `<div class="save-toast" role="status">${[].concat(state.saveToast).map(esc).join('<br>')}</div>` : ''; }
   function showSaveToast(text){
     state.saveToast = text; renderFeed();
     clearTimeout(saveToastT); saveToastT = setTimeout(() => { state.saveToast = null; renderFeed(); }, 3000);
@@ -957,7 +957,7 @@ Cílem hry je správně vyplnit všechna pole v co nejkratším čase, s co nejm
         state.optoutHeight = $('#gameCard').offsetHeight; stopGame(true);
         state.settings = false; state.choosing = false; clearTimeout(noticeT); state.cardNotice = null; state.optedOut = true; renderFeed(); return;
       }
-      store.set('freq', state.freqDraft); state.settings = false; showSaveToast('Uloženo. ' + FREQS[state.freqDraft].note[0].toUpperCase() + FREQS[state.freqDraft].note.slice(1)); return;
+      store.set('freq', state.freqDraft); state.settings = false; showSaveToast(['Uloženo.', FREQS[state.freqDraft].note[0].toUpperCase() + FREQS[state.freqDraft].note.slice(1)]); return;
     }
     if (act === 'desc-more') { state.descMore = !state.descMore; renderFeed(); return; }
     if (act === 'wg-start') { if (word.won || word.gaveUp) Object.assign(word, { guesses: [], last: null, msg: '', won: false, gaveUp: false }); word.started = true; renderFeed(); $('#wgInput')?.focus({ preventScroll: true }); return; }
@@ -1109,7 +1109,7 @@ Cílem hry je správně vyplnit všechna pole v co nejkratším čase, s co nejm
         <div class="games${game.anim ? ' reload' : ''}" role="grid" aria-label="Sudoku ${n}×${n}" style="grid-template-columns:repeat(${n},1fr);grid-template-rows:repeat(${n},1fr)">${cells}${bars}${game.won && state.saveToast ? `<div class="grid-toast">${saveToast()}</div>` : ''}${game.won && !game.hideCongrats ? `<div class="won-overlay" role="status"><span>Gratulujeme,<br>vyřešil jste za <span class="nowrap">${wonTime(game.secs)}</span></span></div>` : ''}</div>
       </div>
       ${game.won
-        ? `<div class="done"><p>Zítra vás čeká na Seznamu nové zadání. <button class="link-u" data-act="settings">Nastavit</button></p><button class="btn red" data-act="back-from-game">Zahrát jinou obtížnost</button></div>`
+        ? `<div class="done"><p>Zítra vás čeká na Seznamu<br>nové zadání. <button class="link-u" data-act="settings">Nastavit</button></p><button class="btn red" data-act="back-from-game">Zahrát jinou obtížnost</button></div>`
         : `<div class="klavesnice">${rows.join('')}</div>`}`;
   }
 
