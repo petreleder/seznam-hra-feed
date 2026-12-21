@@ -230,7 +230,8 @@
   .hub-list{display:flex;flex-direction:column;gap:12px}
   .actions,.done{position:relative}
   .save-toast{position:absolute;z-index:6;left:-6px;right:-6px;top:-24px;min-height:58px;padding:12px;border-radius:16px;background:rgba(17,17,17,.8);color:#ffffff;font:15px/20px Arial, sans-serif;display:grid;place-items:center;text-align:center;animation:toastIn .2s ease both}
-  .done .save-toast{top:-8px}
+  .grid-toast{position:absolute;inset:0 -6px;z-index:6;display:grid;place-items:center;pointer-events:none}
+  .grid-toast .save-toast{position:static;width:100%}
   @keyframes toastIn{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
   .settings-q{margin:0;font:16px/21px Arial, sans-serif;color:#666666}
   .freq-list{display:flex;flex-direction:column;gap:8px}
@@ -1105,10 +1106,10 @@ Cílem hry je správně vyplnit všechna pole v co nejkratším čase, s co nejm
           <h3>Mini Sudoku</h3>
           <div class="timer" id="timer" data-act="debug-fill">${fmtTime(game.secs)}</div>
         </div>
-        <div class="games${game.anim ? ' reload' : ''}" role="grid" aria-label="Sudoku ${n}×${n}" style="grid-template-columns:repeat(${n},1fr);grid-template-rows:repeat(${n},1fr)">${cells}${bars}${game.won && !game.hideCongrats ? `<div class="won-overlay" role="status"><span>Gratulujeme,<br>vyřešil jste za <span class="nowrap">${wonTime(game.secs)}</span></span></div>` : ''}</div>
+        <div class="games${game.anim ? ' reload' : ''}" role="grid" aria-label="Sudoku ${n}×${n}" style="grid-template-columns:repeat(${n},1fr);grid-template-rows:repeat(${n},1fr)">${cells}${bars}${game.won && state.saveToast ? `<div class="grid-toast">${saveToast()}</div>` : ''}${game.won && !game.hideCongrats ? `<div class="won-overlay" role="status"><span>Gratulujeme,<br>vyřešil jste za <span class="nowrap">${wonTime(game.secs)}</span></span></div>` : ''}</div>
       </div>
       ${game.won
-        ? `<div class="done">${saveToast()}<p>Zítra vás čeká na Seznamu nové zadání. <button class="link-u" data-act="settings">Nastavit</button></p><button class="btn red" data-act="back-from-game">Zahrát jinou obtížnost</button></div>`
+        ? `<div class="done"><p>Zítra vás čeká na Seznamu nové zadání. <button class="link-u" data-act="settings">Nastavit</button></p><button class="btn red" data-act="back-from-game">Zahrát jinou obtížnost</button></div>`
         : `<div class="klavesnice">${rows.join('')}</div>`}`;
   }
 
